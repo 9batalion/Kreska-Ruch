@@ -1,6 +1,20 @@
 'use strict';
 // Inference stays inside this worker. Only public model files are requested.
-let net,engine;
+let net,engine,bytes=0;
+// Count model payloads, even when Resource Timing omits cross-origin lengths.
+// This measures decoded files, including cached responses, not network traffic.
+async function measureLoad(key,stage){
+ const get=self.fetch;
+ self.fetch=async(...args)=>{
+  const response=await get.apply(self,args);
+  if(response.ok&&response.url.startsWith('https://storage.googleapis.com/')){
+   const size=Number(response.headers.get('content-length'));
+   bytes+=size>0?size:(await response.clone().arrayBuffer()).byteLength;
+  }
+  return response;
+ };
+ try{await loadNet(key,stage)}finally{self.fetch=get}
+}
 const cdn='https://cdn.jsdelivr.net/npm/';
 async function loadNet(key,stage){
  if(net)return;
@@ -42,10 +56,10 @@ self.onmessage=async({data:{pixels,w,h,key}})=>{
  const stage=stage=>postMessage({stage});
  try{
   const start=performance.now();
-  await loadNet(key,stage);
+  await measureLoad(key,stage);
   const ready=performance.now();stage('Rozpoznawanie');
   const items=await infer(pixels,w,h);
-  const bytes=performance.getEntriesByType('resource').reduce((n,r)=>n+(r.decodedBodySize||0),0);
+
   postMessage({items,load:Math.round(ready-start),time:Math.round(performance.now()-ready),bytes});
  }catch(e){postMessage({error:String(e.message||e).slice(0,200)})}
 };

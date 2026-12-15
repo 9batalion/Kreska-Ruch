@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const workerURL=new URL('objects-worker.js?v=02a1',document.currentScript.src);
+const workerURL=new URL('objects-worker.js?v=02b1',document.currentScript.src);
 const labels=Object.fromEntries(`person|Osoba
 bicycle|Rower
 car|Samochód
@@ -84,9 +84,39 @@ toothbrush|Szczoteczka
 manual|Obszar`.split('\n').map(s=>s.split('|')));
 const preview=$('boxes'),g=preview.getContext('2d'),status=$('objStatus'),list=$('matches'),log=$('objLog');
 let worker,model,idle,source,items=[],selected,manual=false,anchor,serial=0,trial=false,mask,trialImg;
+let overlay;
+let brush='pick',stroke=null;
+function chooseBrush(value){
+ brush=value;stroke=null;
+ $('diameter').hidden=brush==='pick';
+ document.querySelectorAll('[data-brush]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brush===brush)));
+}
+document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>chooseBrush(b.dataset.brush));
+function line(target,s){
+ target.save();target.globalCompositeOperation=s.erase?'destination-out':'source-over';
+ target.lineWidth=s.width;target.lineCap='round';target.lineJoin='round';
+ target.beginPath();
+ const [start,...rest]=s.points;
+ target.moveTo(...start);target.lineTo(...start);
+ for(const pt of rest)target.lineTo(...pt);
+ target.stroke();target.restore();
+}
+function buildMask(){
+ const base=extract(selected);
+ if(!selected.strokes?.length)return base;
+ const tool=surface(source.width,source.height);
+ if(base)tool.drawImage(base,0,0);
+ for(const s of selected.strokes)line(tool,s);
+ return tool.canvas;
+}
+$('undoStroke').onclick=()=>{
+ if(!selected?.strokes?.length)return;
+ selected.strokes.pop();mask=buildMask();render();
+ $('maskNote').textContent='Cofnięto ostatni ruch pędzla.';
+};
 function dispose(){clearTimeout(idle);worker?.terminate();worker=null}
 function reset(){
- items=[];selected=null;source=null;mask=null;anchor=null;manual=false;trial=false;
+ chooseBrush('pick');items=[];selected=null;source=null;mask=null;anchor=null;manual=false;trial=false;
  $('review').hidden=true;$('manualBox').textContent='Wskaż obszar';status.textContent='Wybierz wykrywanie lub zaznacz obszar ręcznie.';log.textContent='';
 }
 window.addEventListener('kreska-load',reset);
@@ -153,12 +183,12 @@ function analyze(kind){
     const claimed=new Set();
     for(const o of found){
      const old=kind?null:parts.find(p=>p.box&&p.box.label===o.label&&!claimed.has(p.box.id)&&overlap(o,p.box)>.75);
-     o.id=old?.box.id??++serial;claimed.add(o.id);
+     o.id=old?.box.id??++serial;claimed.add(o.id);if(old)o.strokes=structuredClone(old.box.strokes||[]);
     }
     source=input;trial=!!kind;manual=false;anchor=null;items=found;selected=items[0];
     $('manualBox').textContent='Wskaż obszar';
     status.textContent=(trial?'Próba · ':'')+(items.length?'Wykryto obiekty: '+items.length+'. Wybierz ramkę.':'Brak rozpoznanych obiektów. Warstwy bez zmian.');
-    log.textContent='Start '+data.load+' ms · analiza '+data.time+' ms · '+(data.bytes?(data.bytes/1e6).toFixed(1)+' MB zasobów widocznych w pomiarze':'rozmiar niedostępny');
+    log.textContent='Start '+data.load+' ms · analiza '+data.time+' ms · '+(data.bytes?(data.bytes/1e6).toFixed(1)+' MB plików modelu':'rozmiar niedostępny');
     show();end();
    }catch(e){end(e.message)}
   };
@@ -198,20 +228,22 @@ function name(o){return o.label+' #'+o.id}
 function show(){
  $('review').hidden=!manual&&!items.length;
  if($('review').hidden)return;
- preview.width=source.width;preview.height=source.height;
+ preview.width=source.width;preview.height=source.height;overlay=surface(preview.width,preview.height);
  list.hidden=$('reject').hidden=manual;
  $('addObject').hidden=trial||manual;
  list.replaceChildren(...items.map(o=>new Option(name(o)+(o.score!=null?' · '+Math.round(o.score*100)+'%':''),o.id)));
  if(selected)list.value=selected.id;
- mask=!manual&&!trial&&selected?extract(selected):null;
- $('maskNote').textContent=manual?'Przeciągnij po miniaturze, aby zaznaczyć obszar.':trial?'Próba kontrolna. Obiekty nie zostaną dodane do projektu.':mask?'Niebieski kolor pokazuje przybliżony wycinek. Pierwszy wybór zastąpi domyślne wycięcie.':'Brak wyraźnego konturu. Użyj „Obrysuj część”.';
+ chooseBrush('pick');
+ $('brushPanel').hidden=trial||manual;
+ mask=!manual&&!trial&&selected?buildMask():null;
+ $('maskNote').textContent=manual?'Przeciągnij po miniaturze, aby zaznaczyć obszar.':trial?'Próba kontrolna. Obiekty nie zostaną dodane do projektu.':mask?'Niebieski kolor pokazuje przybliżony wycinek. Pierwszy wybór zastąpi domyślne wycięcie.':'Brak wyraźnego konturu. Zamaluj obiekt pędzlem lub obrysuj część.';
  render();
 }
 function render(rect){
  const w=preview.width,h=preview.height,u=Math.max(1,w/290);
  g.drawImage(source,0,0);
  if(mask){
-  const tint=surface(w,h);tint.drawImage(mask,0,0);tint.globalCompositeOperation='source-in';tint.fillStyle='#426aff77';tint.fillRect(0,0,w,h);g.drawImage(tint.canvas,0,0);
+  const tint=overlay; tint.globalCompositeOperation='source-over';tint.clearRect(0,0,w,h);tint.drawImage(mask,0,0);tint.globalCompositeOperation='source-in';tint.fillStyle='#426aff77';tint.fillRect(0,0,w,h);g.drawImage(tint.canvas,0,0);
  }
  for(const o of rect?[rect]:[...items.filter(o=>o!==selected),...(selected?[selected]:[])]){
   g.lineWidth=u*2;g.strokeStyle=g.fillStyle=o===selected||rect?'#224ad4':'#28271f';
@@ -237,14 +269,32 @@ function box(p){return {x:Math.min(p.x,anchor.x),y:Math.min(p.y,anchor.y),w:Math
 preview.onpointerdown=e=>{
  if(busy||edit)return;
  const p=coords(e);
+ if(brush!=='pick'&&selected&&!trial&&!manual){
+  preview.setPointerCapture(e.pointerId);
+  stroke={erase:brush==='erase',width:Math.max(1,+$('brushSize').value*preview.width/100),points:[[p.x*preview.width,p.y*preview.height]]};
+  (selected.strokes??=[]).push(stroke);
+  mask??=surface(source.width,source.height).canvas;
+  line(mask.getContext('2d'),stroke);render();
+  $('maskNote').textContent='Niebieski obszar zostanie przeniesiony na warstwę. Wróć do „Wybór”, aby zmienić obiekt.';
+  return;
+ }
  if(manual){anchor=p;preview.setPointerCapture(e.pointerId);return}
  const hit=items.filter(o=>p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h).sort((a,b)=>a.w*a.h-b.w*b.h);
  if(hit.length){selected=hit[(hit.indexOf(selected)+1)%hit.length];show()}
 };
-preview.onpointermove=e=>{if(anchor&&!busy)render(box(coords(e)))};
+preview.onpointermove=e=>{
+ if(busy||edit)return;
+ if(stroke&&preview.hasPointerCapture(e.pointerId)){
+  const p=coords(e),next=[p.x*preview.width,p.y*preview.height];
+  line(mask.getContext('2d'),{...stroke,points:[stroke.points.at(-1),next]});
+  stroke.points.push(next);render();return;
+ }
+ if(anchor)render(box(coords(e)))
+};
+preview.onlostpointercapture=()=>{stroke=null};
 preview.onpointercancel=()=>{anchor=null;show()};
 preview.onpointerup=e=>{
- if(!anchor||busy||edit)return;
+ stroke=null;if(!anchor||busy||edit)return;
  const rect=box(coords(e));anchor=null;
  if(rect.w<.03||rect.h<.03){render();return}
  selected={...rect,label:labels.manual,id:++serial};items.push(selected);
@@ -253,14 +303,24 @@ preview.onpointerup=e=>{
 $('addObject').onclick=()=>{
  if(!selected||trial||manual)return;
  const existing=parts.findIndex(p=>p.box?.id===selected.id);
- if(existing>=0){active=existing;sync();status.textContent='Wybrano istniejącą warstwę.';return}
+ if(!mask||!mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data.some(v=>v>128)){
+  status.textContent='Pusta maska. Zaznacz obiekt pędzlem.';return;
+ }
+ // Freeze the committed selection so the next brush gesture is only a preview.
+ const saved=surface(mask.width,mask.height);
+ saved.drawImage(mask,0,0);
+ const snapshot=structuredClone(selected);
+ if(existing>=0){
+  active=existing;parts[active].mask=saved.canvas;parts[active].box=snapshot;
+  rebuild();play();status.textContent='Zaktualizowano maskę wybranej warstwy.';return
+ }
  if(!mask||parts.length>=6||parts.some(p=>p.action==='joint')){
   status.textContent=!mask?'Brak maski. Obrysuj element ręcznie.':'Brak miejsca lub aktywny szkielet. Zachowano warstwy.';return
  }
  const o=selected;
  if(parts.length===1&&parts[0].automatic)parts=[];
  active=parts.length;
- parts.push({name:name(o),box:o,mask,x:o.x+o.w/2,y:o.y+o.h,cx:o.x+o.w/2,cy:o.y+o.h/2,action:'tilt',power:24});
+ parts.push({name:name(o),box:snapshot,mask:saved.canvas,x:o.x+o.w/2,y:o.y+o.h,cx:o.x+o.w/2,cy:o.y+o.h/2,action:'tilt',power:24});
  rebuild();play();status.textContent='Dodano warstwę '+name(o)+'. Ustaw oś i ruch.';
 };
 })();
