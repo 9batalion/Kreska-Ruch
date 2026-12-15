@@ -12,7 +12,7 @@ Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wy
 
 ## Jak wznowić
 
-**Zacznij od 08A, następnie 08B i 08C.** Priorytetem jest widoczna oś czasu. Następnie wykonaj etap 09 z punktami kontrolnymi i klatkami kluczowymi. Wróć do otwartych prób według tabeli poniżej. Polecenie wznowienia — „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch, sprawdź ostatni wpis i kontynuuj studio od wskazanego zadania. Przetestuj zmiany na Pages i uzupełnij dziennik”.
+**Następne zadanie to 09A.** Rozbudować działające klucze postępu po trasie o osobne tory obrotu, skali, krycia, pozycji i kąta stawu. Następnie 09B i 09C. Odbiór 08 na iPhonie pozostaje otwarty. Wróć do otwartych prób według tabeli poniżej. Polecenie wznowienia — „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch, sprawdź ostatni wpis i kontynuuj studio od wskazanego zadania. Przetestuj zmiany na Pages i uzupełnij dziennik”.
 
 Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
 
@@ -20,7 +20,7 @@ Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończ
 
 **Pierwszy cel użytkowy** — na telefonie ustawiam samolot na początku kadru. W 2. sekundzie przeciągam go nad kwiat, w 3. sekundzie nadal ma tam być, a w 5. ląduje. Widzę, gdzie i kiedy zmienia się ruch. Przesuwam moment lądowania bez ponownego rysowania łuku. Zapisuję projekt, wracam do niego i eksportuję film bez oznaczeń edytora.
 
-**Stan wyjściowy.** Jest suwak przewijania, trasa z punktami, ustawianie osi, czasu startu i długości ruchu. Poniższe etapy 08–13 są planowane. Numery zachowują ciągłość wcześniejszego planu. O kolejności prac decyduje tabela.
+**Stan studia.** Działają oś czasu, tory warstw i klucze postępu po trasie. Etapy 08 i 09 są częściowo zweryfikowane. Etapy 10–13 są planowane. Numery zachowują ciągłość wcześniejszego planu. O kolejności prac decyduje tabela.
 
 | Kolejność | Zakres | Co będzie można zrobić |
 |---|---|---|
@@ -68,6 +68,15 @@ Wybór rozpoznawalny po kształcie, obrysie i podpisie. Dotknięcie rombu ustawi
 | 5 s | 150 | 100% | Lądowanie i bezruch do końca filmu |
 
 Przesunąć ostatni romb do klatki 165. Lądowanie ma wypaść pół sekundy później. Kształt łuku, czas postoju i pozostałe warstwy mają zostać bez zmian. Następnie zmienić uchwyt łuku i sprawdzić, czy czasy rombów zostały zachowane. Porównać klatki podglądu z filmem.
+
+### Wyniki 08 i pierwszych funkcji 09 • 15.12.2026 • [ad7418f](https://github.com/9batalion/Kreska-Ruch/commit/ad7418f)
+
+- **08A–08B.** Wspólny zegar 30 kl./s dla odtwarzania i eksportu, identyfikatory torów, podziałka, licznik sekund i klatek od zera, skok o klatkę, powiększenie do 16× i dopasowanie. Zmiana długości domyślnie zachowuje momenty akcji. Przed ukryciem końcowych kluczy jest ostrzeżenie. Opcjonalne przeskalowanie czasu sprawdza kolizje kluczy.
+- **08C.** Aktywny tor i rozwijana lista warstw, widoczność od i do głowicy, przesunięcie toru z kluczami, blokada, ukrywanie i solo. Kolejność przez „Położenie i trasa”. Nazwane znaczniki i przyciąganie z możliwością wyłączenia. Pętla zakresu dotyczy podglądu. Eksport obejmuje cały film z uwzględnieniem wyciszonych i izolowanych warstw. Stawy zachowują wspólny rytm, a dodatkowy motyl demonstracyjny jest osobną opcją poza torami.
+- **09A–09C, część funkcji.** Dla obiektu z trasą dostępny jest tor postępu od 0 do 100%. Przycisk „Ustaw tor” otwiera suwak i edycję rombu. Dostępne są zapis, aktualizacja, przesuwanie pojedynczego klucza, usunięcie, reset i ochrona przed kolizją. Wartości pośrednie mogą być liniowe lub łagodzone. Klucze zastępują automatyczny czas przejazdu. „Lot z klatkami kluczowymi” dodaje do bieżącej sceny samolot z czterema kluczami. Zapis klucza obowiązuje w otwartej karcie, trwały zapis projektu jest w etapie 10.
+- **Lokalny Chromium.** Potwierdzono przejście 60 → 61 → 60, przesunięcie ostatniego klucza 150 → 165 przy zachowaniu 0, 60 i 90, zakres 60–90 włącznie, blokadę, solo, znacznik, przesuwanie toru, zmianę długości, zachowanie danych po skróceniu i ponownym wydłużeniu. Sprawdzono szerokości 320, 390 i 844 px w symulacji. W przykładzie z nieruchomym kwiatem klatki podglądu 60, 75 i 90 były identyczne również po przewinięciu. Eksport H.264 1280 × 854 zawiera 180 klatek, 6 s. W próbkach filmu brak linii edytora.
+- **Chrome na GitHub Pages.** Pierwsza publikacja zwróciła HTTP 500. Wdrożenie d605850 z tym samym kodem i instrukcją zakończyło się sukcesem. Sprawdzono dodanie przykładowego lotu, wskazanie 50% drogi w klatce 60, kroki 60 → 61 → 60, eksport MP4 10,2 MB i powrót głowicy do klatki 60.
+- **Do wykonania.** Sprawdzić na fizycznym iPhonie zmianę orientacji, przesuwanie bliskich rombów, przewijanie powiększonego toru i eksport. Sprawdzić tor z długą nazwą i dużą liczbą warstw. Rozbudować 09A o niezależne właściwości, potem 09B o edycję grupową i styczne oraz 09C o krzywą prędkości. Powtórzyć otwarte testy 01–03.
 
 ## 10 • Projekty, materiały i historia
 
@@ -237,3 +246,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 | 15.12.2026 | b5dad43 | Wykrywanie obiektów, wybór i edycja maski na Pages. Dwie wersje SSD sprawdzone w Chrome. | 03A oraz otwarte próby Safari i WebGL 2 |
 | 15.12.2026 | 97ad8f2 | Warstwy z kolejnych zdjęć i trasy 2D. Chrome na Pages potwierdził edycję trasy i eksport MP4. | Porównanie masek 03A–03B, odbiór importu 03D–03F, potem 03C |
 | 15.12.2026 | Plan studia | Dodano 08–13. Wersja aplikacji 97ad8f2 bez zmian. | 08A wspólny zegar, 08B widoczna oś czasu, 08C tory, następnie 09 |
+| 15.12.2026 | ad7418f / d605850 | 08 i część 09 na Pages. Potwierdzono wybór klatki, klucz postępu i eksport w Chrome. | 09A pozostałe właściwości, test 08 na iPhonie |
