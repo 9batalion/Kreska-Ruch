@@ -21,11 +21,15 @@ Metoda kontrastu grafitu i eksport w movie.js pochodzą z projektu [Kreska](http
 
 ## Animacja stawowa człowieka
 
-Po wczytaniu zdjęcia wybierz **Wykryj stawy**. Funkcja pobiera bibliotekę MediaPipe Tasks Vision 0.10.14 z jsDelivr i model Pose Landmarker Lite z Google Storage. Obliczenia odbywają się na urządzeniu. Potrzebny jest dostęp do sieci przy pobieraniu. Pozostałe narzędzia działają lokalnie.
+Po wczytaniu zdjęcia wybierz **Wykryj stawy**. Na urządzeniach z WebGL 2 aplikacja próbuje uruchomić MediaPipe Tasks Vision 0.10.14 i Pose Landmarker Lite. Gdy brakuje WebGL 2 lub MediaPipe zgłosi błąd, używa TensorFlow.js 4.22.0 i BodyPix 2.2.0 na CPU. Jeśli nie uda się załadować BodyPix, próbuje uruchomić PoseNet 2.2.2 bez maski. Biblioteki pochodzą z jsDelivr, a wagi z Google Storage. Obliczenia odbywają się na urządzeniu. Potrzebny jest dostęp do sieci przy pobieraniu. Pozostałe narzędzia działają lokalnie.
 
-- Analiza oryginału dla jednej osoby daje punkty anatomiczne i maskę sylwetki. Program wymaga widoczności wszystkich trzech stawów danej kończyny na poziomie co najmniej 0,60. To próg aplikacji.
+- Analiza oryginału daje do 33 punktów MediaPipe lub 17 punktów BodyPix i PoseNet. Maska jest dostępna w MediaPipe i BodyPix. Program wymaga widoczności wszystkich trzech stawów danej kończyny na poziomie co najmniej 0,60. To próg aplikacji.
 - Maska osoby jest dzielona według odległości od odcinków między stawami. Powstają maksymalnie cztery pary wycinanek. Model nie wyznacza precyzyjnego przebiegu rękawów. Skrzyżowane ręce, luźna odzież i zasłonięte nogi mogą powodować błędy.
 - Kinematyka prosta przenosi łokieć wraz z ramieniem i kolano wraz z udem. Ruch jest cykliczny, tułów pozostaje nieruchomy. Rozpoznanie pozy nie odtwarza chodu ani intencji osoby.
 - **Wskaż 3 punkty** działa bez modelu. Wybierz kończynę, zaznacz bark, łokieć i nadgarstek lub biodro, kolano i kostkę, a następnie wybierz **Połącz**. Bez maski obrys jest przybliżony. Domyślna opcja w trybie ręcznym oznacza prawą rękę. Nowy szkielet zastępuje poprzednie warstwy.
 
 [Dokumentacja MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web)
+
+### Diagnostyka na GitHub Pages
+
+W sekcji **Stawy postaci → Diagnostyka detekcji** wybierz **Test na zdjęciu osoby**. Aplikacja pobiera [fotografię kontrolną MediaPipe](https://storage.googleapis.com/mediapipe-assets/pose.jpg) i pokazuje wynik oraz czas poszczególnych etapów bez zmiany szkicu. Operacja ma limit 45 sekund. Po 90 sekundach bezczynności aplikacja zwalnia wątek z modelem. Po wybraniu innego zdjęcia lub ponowieniu próby warstwy zmienią się dopiero po poprawnym rozpoznaniu i wycięciu kończyny lub po wczytaniu nowego obrazu.

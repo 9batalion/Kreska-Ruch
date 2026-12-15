@@ -12,7 +12,7 @@ Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wy
 
 ## Jak wznowić
 
-**Następne zadanie to 01A.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
+**Najbliższy krok to weryfikacja 01A–01C w Safari na iPhonie. Jeśli urządzenie jest niedostępne, pozostaw odbiór otwarty i przejdź do 02A.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
 
 Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
 
@@ -32,7 +32,7 @@ Jedno zdjęcie ma dawać krótką animację rysunkową. Analizujemy oryginał, z
 
 80 kategorii wykrywania nie oznacza 80 gotowych animacji. Pierwszy cel to sześć klas testowych — zegar, rower, samochód, pies, kot i ptak. Kwiaty i drzewa testujemy osobno, bez założenia, że detektor COCO je nazwie.
 
-## Punkt wyjścia
+## Punkt wyjścia przed poprawkami 01A–01C
 
 Wersja kodu 5fc6e67. Pages działa z main. studio.js zawiera szkic, wycinanie na podstawie kolorów brzegów, obrysy ręczne, wypełnianie tła i ruchy warstw. pose.js zawiera detekcję człowieka i pary połączonych segmentów. movie.js odpowiada za film. Ręczne stawy, syntetyczny szkielet i MP4 przeszły próby. Automatyczna detekcja na Pages zatrzymała się na ładowaniu. Próba anulowania lokalnie używała symulowanego modelu. **Rzeczywista detekcja na urządzeniu pozostaje niepotwierdzona.** Rysowany motyl w przykładzie jest dodatkiem, a nie wynikiem rozpoznania owada.
 
@@ -43,6 +43,15 @@ Wersja kodu 5fc6e67. Pages działa z main. studio.js zawiera szkic, wycinanie na
 - [ ] **01C** Sprawdzić prawdziwe zdjęcie osoby z widocznymi stawami, zdjęcie bez osoby oraz celowo niedostępny model. Osobno sprawdzić Chrome i Safari na iPhonie. Brak sprzętu odnotować jako brak testu.
 
 Odbiór — model zwraca sensowne stawy na zdjęciu człowieka, kwiat nie dostaje szkieletu, a błąd lub anulowanie przywraca edytor. Sam sukces GitHub Actions nie potwierdza działania modelu.
+
+### Wyniki etapu 01 z 15.12.2026
+
+Wdrożenie 218888d, publiczne GitHub Pages w Chrome bez WebGL 2. Poniższe wyniki obejmują test detekcji. Pola odbioru pozostają otwarte do sprawdzenia na obu platformach.
+
+- **01A, odtworzono w Chrome.** W wersji e2174c5 biblioteka, WASM i wagi MediaPipe załadowały się. Analiza zdjęcia osoby i kwiatu kończyła się błędem activeTexture. W tej przeglądarce brak kontekstu WebGL 2. Sam wybór CPU w MediaPipe nie wystarczył. Zmierzono osobno start wątku 13 ms, bibliotekę JS 10 ms, WASM 52 ms, wagi 18 ms, inicjalizację 406 ms oraz błąd analizy po 2 ms na zdjęciu kontrolnym.
+- **01B, wdrożono.** Osobny skrypt Worker, wersjonowane adresy, pomiar etapów, limit 45 s, przerwanie i zwalnianie bezczynnego wątku. Na Pages po anulowaniu następny test zadziałał. Lokalnie sprawdzono symulowaną awarię biblioteki i zachowanie warstw. Wagi nadal pobierane z zewnętrznych źródeł. Pozostaje ocena licencji dla samodzielnego hostowania.
+- **01C, częściowo.** BodyPix na CPU zwrócił dla osoby 17 punktów, maskę i 3 kończyny spełniające próg. Pierwsza analiza trwała 4957 ms, po anulowaniu i ponowieniu 5477 ms. Kwiat dał 0 punktów, warstwy pozostały bez zmian. Nie potwierdzono poprawności każdej współrzędnej ani pełnego eksportu z rozpoznanej osoby na Pages.
+- **Do sprawdzenia** — Safari na fizycznym iPhonie, ścieżka MediaPipe z działającym WebGL 2, alternatywna ścieżka PoseNet, niedostępne wagi na Pages i eksport z pełnej sylwetki. Bez ponownego publikowania prywatnych zdjęć. W sekcji Stawy postaci rozwiń Diagnostykę detekcji, naciśnij Test na zdjęciu osoby i zapisz wynik. Wczytaj własne zdjęcie do testu edytora, wybierz Wykryj stawy, sprawdź osie i pobierz film. Powtórz próbę po przerwaniu.
 
 ## 02 • Wiele obiektów na zdjęciu — wysoki priorytet
 
@@ -105,3 +114,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 | Data | Kod | Wynik | Następne zadanie |
 |---|---|---|---|
 | 15.12.2026 | 5fc6e67 | Pages opublikowane. Potwierdzono ręczne połączenia i testy syntetyczne. Ładowanie realnego modelu na Pages nierozstrzygnięte. | 01A |
+| 15.12.2026 | 218888d | Chrome na Pages, wykrywanie CPU potwierdzone na zdjęciu kontrolnym. Przerwanie i ponowienie działa. | Odbiór 01 na iPhonie oraz 02A |
