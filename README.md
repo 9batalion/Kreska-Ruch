@@ -53,3 +53,11 @@ Próby kontrolne wczytują [fotografię Darknet](https://github.com/pjreddie/dar
 3. Wybierz **Przesuń**, dotknij miejsca startu i zatwierdź. Dostosuj skalę, obrót i oś. Domyślne odniesienie to scena. Po wybraniu innej warstwy jako nadrzędnej jej ruch obejmie też wycinek i jego trasę.
 4. Wybierz **Rysuj trasę**. Zacznij od niebieskiego punktu, przeciągnij palec lub stukaj w kolejne miejsca. Przesuwaj punkty, aby poprawić łuk. Wybierz **Gotowe** i ustaw czas oraz zachowanie na końcu. Ruch warstwy dodaje się do ruchu po trasie. Jeśli zależy Ci na dokładnym prowadzeniu osi po linii, pozostaw **Bez ruchu** jako ruch lokalny.
 5. Możesz dołożyć do sześciu elementów z innych obrazów. Zmiana kolejności dotyczy ruchomych warstw. Pojedyncze stawy szkieletu nie mają niezależnych tras.
+
+## Oś czasu i klucze postępu
+
+- Do próby wybierz **＋ Lot z klatkami kluczowymi**. Przycisk dodaje osobną warstwę do aktualnej sceny. Przy filmie 6 s romby są w klatkach 0, 60, 90 i 150. Dwa środkowe mają ten sam postęp, więc samolot zatrzymuje się na sekundę. Przeciągnij ostatni romb w prawo, aby opóźnić lądowanie. Dla nieruchomego tła w przykładzie wyłącz motyla i ustaw warstwę „Obiekt” na „Bez ruchu”.
+- Dotknij podziałki, aby zatrzymać odtwarzanie. Strzałki obok odtwarzania zmieniają czas o jedną klatkę. Przyciski − i + zmieniają powiększenie, liczba między nimi przywraca pełny widok. **Tory** rozwija warstwy. Wybierz nazwę warstwy, aby ją edytować.
+- Dla własnego wycinka najpierw narysuj trasę. W **Ustaw tor** wybierz postęp od 0 do 100% i zapisz romb w bieżącej klatce. Powtórz w innej klatce. Do pierwszego klucza i po ostatnim obowiązuje ich wartość brzegowa. Jeden klucz oznacza stałe położenie na trasie. **Resetuj** usuwa klucze i wraca do automatycznego czasu przejazdu.
+- **Od głowicy** i **Do głowicy** przycinają widoczność. **Cały film** przywraca widoczność na całej osi. **Przesuń tu** przenosi początek warstwy wraz z jej ruchem. **Ukryj** i **Solo** wpływają także na film. Przed eksportem sprawdź te opcje.
+- **Zakres** pozwala zapętlić fragment podglądu i przejść do nazwanych znaczników. Eksport obejmuje całą długość. Zmiana długości domyślnie zachowuje momenty kluczy. Zaznacz **Rozciągaj ruch** przed zmianą długości, aby przeskalować czasy. Projekt pozostaje w otwartej karcie do czasu jej zamknięcia lub zmiany zdjęcia bazowego.
