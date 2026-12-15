@@ -35,18 +35,40 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 #how{font-size:12px;color:#686a65}
 @media(min-width:851px){section{align-self:start;position:sticky;top:8px}}
 </style>
+<link rel="stylesheet" href="timeline.css?v=08b1">
 <header><strong>Kreska <em>Ruch</em></strong><button class="primary" id="open">＋ Wczytaj zdjęcie</button><input hidden type="file" id="file" accept="image/*"></header>
 <main><section>
 <figure><canvas id="c" aria-label="Podgląd szkicu. Edytuj obrys lub punkt obrotu."></canvas></figure>
 <div id="drawing" hidden><small id="drawHint"></small>
 <div class="row"><button id="stepBack">Cofnij</button><button id="redraw">Od nowa</button><button id="dropPath">Anuluj</button><button id="applyPath">Gotowe</button></div></div>
-<nav><button id="play" aria-label="Pauza">Ⅱ</button><span id="time">0.0</span><input aria-label="Pozycja filmu" id="seek" type="range" min="0" max="6000" value="0"><span id="end">6s</span></nav>
+<div id="timeline">
+<nav aria-label="Sterowanie osią czasu">
+<button id="prevF" aria-label="Poprzednia klatka">❮</button><button id="play" aria-label="Pauza">Ⅱ</button><button id="nextF" aria-label="Następna klatka">❯</button>
+<span id="time"></span><span id="end">6 s</span>
+<button id="less" aria-label="Pomniejsz oś">−</button><button id="fit" aria-label="Dopasuj oś">1×</button><button id="more" aria-label="Powiększ oś">+</button>
+</nav>
+<div id="tracks"><div id="names"></div><div id="scrollT"><div id="lanes"><div id="ruler"></div><div id="bars"></div><div id="needle"></div></div></div></div>
+<div class="tools"><button id="expandT">Tory</button><button id="trackOpts">Ustaw tor</button><button id="cue">＋ Znacznik</button><button id="rangeBtn">Zakres</button></div>
+<div id="clipBox" hidden>
+<div class="tools"><button id="muteT">Ukryj</button><button id="soloT">Solo</button><button id="lockT">Zablokuj</button><button id="restoreT">Cały film</button></div>
+<div class="tools"><button id="clipIn">Od głowicy</button><button id="clipOut">Do głowicy</button><button id="shiftT">Przesuń tu</button></div>
+<small id="clipText"></small>
+<div id="keysBox" hidden><label>Postęp na trasie <output id="keyValue"></output><input type="range" min="0" max="100" id="progressT"></label>
+<div class="tools"><button id="putKey">◆ Zapisz</button><button id="delKey">Usuń klucz</button><button id="clearKeys">Resetuj</button></div>
+<small>Ustaw czas, wybierz procent drogi i zapisz klucz. Przeciągnij romb, aby zmienić czas. Klucze zastępują automatyczne tempo trasy.</small></div>
+</div>
+<div id="rangeBox" hidden>
+<div class="tools"><button id="rangeIn">Początek</button><button id="rangeOut">Koniec</button><button id="loopT">Zapętl</button><button id="allT">Całość</button></div>
+<small id="rangeText"></small><label><input id="snapT" type="checkbox" checked> Przyciągaj do znaczników</label><div id="cueList" class="tools"></div>
+</div>
+<small id="timeMsg" role="status"></small>
+</div>
 <div class="row"><small id="info"></small><button id="reset">Automatyczne wycięcie</button></div>
 <p id="tip"></p>
 </section>
 <aside><h2>Animacja 2D</h2>
 <div class="row" id="imports"><button id="importBtn">＋ Dodaj ze zdjęcia</button><button id="airplane">Samolot z papieru</button></div>
-<input type="file" id="extra" accept="image/*" hidden><small id="importNote"></small><div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
+<input type="file" id="extra" accept="image/*" hidden><button id="sampleKeys">＋ Lot z klatkami kluczowymi</button><small id="importNote"></small><div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
 <div id="motion">
 <div class="row"><button id="place">Przesuń</button><button id="route">Rysuj trasę</button></div>
 <details id="settings"><summary>Położenie i trasa</summary>
@@ -97,7 +119,7 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <label>Ziarno papieru <output></output><input type="range" id="grain" value="48"></label>
 <div class="row"><label>Długość<select id="length"><option>3 s</option><option selected>6 s</option><option>9 s</option><option>12 s</option></select></label>
 <label>Dłuższy bok<select id="size"><option>960 px</option><option selected>1280 px</option><option>1920 px</option></select></label></div>
-<button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
+<label><input type="checkbox" id="stretchT"> Rozciągaj ruch przy zmianie długości</label><button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
 <small role="status" id="status"></small></aside></main>
 <small id="credit">Przykład na podstawie <a href="https://www.flickr.com/photos/vultilion/6056698931/">flower.jpg</a> · danielbuechele / scikit-learn · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · szkic i animacja</small><footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
-<script src="base.js?v=01a3"></script><script src="movie.js?v=01a3"></script><script src="motion.js?v=03a1"></script><script src="studio.js?v=03a1"></script><script src="pose.js?v=03a1"></script><script src="objects.js?v=03a1"></script></html>
+<script src="base.js?v=01a3"></script><script src="movie.js?v=08b1"></script><script src="timeline.js?v=08b1"></script><script src="motion.js?v=08b1"></script><script src="studio.js?v=08b1"></script><script src="pose.js?v=08b1"></script><script src="objects.js?v=08b1"></script></html>

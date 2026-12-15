@@ -135,7 +135,7 @@ function sync(){
  if(!p)for(const id of ['layers','pivot','remove','power','action'])$(id).disabled=true;
  if(!p&&!$('butterfly').checked)$('save').disabled=true;
  if(parts.filter(p=>!p.art).length>=6&&!parts[0].automatic&&parts[0].action!=='joint')$('cut').disabled=true;
- syncMotion(p);
+ syncMotion(p);syncTimeline();
 }
 function localPose(p,t,i){
    if(p.action==='joint')return jointPose(p,t);
@@ -152,10 +152,10 @@ function localPose(p,t,i){
 }
 // Cel animation. Each wing pose has its own outline and vein endpoints.
 function butterfly(t){
- const p=parts[0];
+ const p=parts.find(q=>!q.art&&onScreen(q,current()));
  let x=.44*W,y=.415*H,heading=.65;
  if(p){
-  const {dx,dy,angle}=poseAt(p,t,0);
+  const {dx,dy,angle}=poseAt(p,t,p.phaseIndex??0);
   const u=(p.cx-p.x)*W-.06*H,v=(p.cy-p.y-.085)*H;
   x=p.x*W+dx+u*Math.cos(angle)-v*Math.sin(angle);
   y=p.y*H+dy+u*Math.sin(angle)+v*Math.cos(angle);
@@ -200,13 +200,13 @@ function butterfly(t){
 }
 function draw(ms){
  if(!background)return;
- at=ms;
+ ms=frameMs(frameAt(ms));at=ms;
  const t=(ms%duration)/duration;
  const designing=motionEdit();
  ctx.drawImage(edit&&!designing?original.canvas:background.canvas,0,0);
  if(!edit||designing){
   drawLayers(t,ms);
-  if($('butterfly').checked)butterfly(t);
+  if($('butterfly').checked&&!solo)butterfly(t);
  }
  ctx.globalCompositeOperation='multiply';ctx.drawImage(texture.canvas,0,0);ctx.globalCompositeOperation='source-over';
  if(designing)drawGuide();
@@ -220,19 +220,20 @@ function draw(ms){
   }
   ctx.restore();
  }
- $('time').textContent=(ms/1000).toFixed(1);$('seek').value=ms;
+ showFrame(frameAt(ms));
 }
 function pause(){cancelAnimationFrame(raf);raf=0;$('play').textContent='▶︎';$('play').setAttribute('aria-label','Odtwórz')}
 function play(){
- pause();const start=performance.now()-at;
+ pause();const [lo,hi]=playBounds(),offset=frameAt(at);
+ const start=performance.now()-frameMs(offset<lo||offset>=hi?0:offset-lo);
  $('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pauza');
- function next(now){if(now>=start)draw((now-start)%duration);raf=requestAnimationFrame(next)}
+ function next(now){if(now>=start){const f=lo+Math.floor((now-start)*FPS/1000)%(hi-lo);if(frameAt(at)!==f)draw(frameMs(f))}raf=requestAnimationFrame(next)}
  raf=requestAnimationFrame(next);
 }
 $('play').onclick=()=>raf?pause():play();
-$('seek').oninput=e=>{pause();draw(+e.target.value)};
+
 function refresh(){clearLink();sync();draw(at)}
-$('length').onchange=e=>{const running=raf;duration=parseInt(e.target.value)*1000;$('seek').max=duration;$('end').textContent=duration/1000+'s';at=0;refresh();if(running)play()};
+$('length').onchange=resizeClock;
 $('size').onchange=prepare;
 for(const id of ['grain','lead']){
  const el=$(id);el.oninput=()=>{el.previousElementSibling.value=el.value+'%';if(frame)paint()};el.oninput();
@@ -283,7 +284,7 @@ c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=false;
 function load(source,demo=false){
  $('importNote').textContent='';
  window.dispatchEvent(new Event('kreska-load'));
- poseData=null;$('poseNote').textContent='Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.';img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
+ resetClock();poseData=null;$('poseNote').textContent='Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.';img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
  prepare();play();
 }
 function lock(value){busy=value;sync()}

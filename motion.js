@@ -74,9 +74,7 @@ function along(p,ms){
  if(p.cache?.key!==key)p.cache={key,points:routeShape(route,loop)};
  const a=p.cache.points;
  if(a.length<2)return {dx:0,dy:0,angle:0};
- let f=clamp((ms/duration-(p.delay||0))/(p.span||1)),reverse=p.ending==='back'&&f>.5;
- if(p.ending==='back')f=1-Math.abs(2*f-1);
- if(p.smooth)f=f*f*(3-2*f);
+ const {f,reverse}=routeTime(p,frameAt(ms));
  const length=f*a.at(-1).d;
  let lo=0,hi=a.length-1;
  while(hi-lo>1){const mid=(lo+hi)>>1;if(a[mid].d<length)lo=mid;else hi=mid}
@@ -85,7 +83,7 @@ function along(p,ms){
   angle:p.orient?Math.atan2(to.y-from.y,to.x-from.x)+(reverse?Math.PI:0):0};
 }
 function poseAt(p,t,i,ms=t*duration){
- const local=localPose(p,t,i),move=along(p,ms);
+ const local=localPose(p,layerPhase(p,frameAt(ms)),p.phaseIndex??i),move=along(p,ms);
  return {dx:move.dx+local.dx,dy:move.dy+local.dy,angle:move.angle+local.angle};
 }
 function matrixFor(p,t,ms){
@@ -104,10 +102,12 @@ function spriteRect(p){
 }
 function drawLayers(t,ms){
  for(const p of sortedLayers()){
+  if(!draft&&!onScreen(p,frameAt(ms)))continue;
   ctx.save();ctx.setTransform(matrixFor(p,t,ms));ctx.drawImage(p.sprite,...spriteRect(p));ctx.restore();
  }
 }
 function syncMotion(p){
+ initTracks();
  for(const q of parts){
   if(q.z===undefined)q.z=++layerRank;
   if(!parts.includes(q.follow))q.follow=null;
@@ -125,8 +125,8 @@ function syncMotion(p){
  $('routeOptions').hidden=!p.route;$('route').textContent=p.route?'Edytuj trasę':'Rysuj trasę';
  $('ending').value=p.ending||'hold';$('smooth').checked=!!p.smooth;$('orient').checked=!!p.orient;
  const sec=duration/1000;
- $('startMotion').max=sec-.1;$('startMotion').value=(sec*(p.delay||0)).toFixed(1);
- $('travel').max=(sec-+$('startMotion').value).toFixed(1);$('travel').value=(sec*(p.span||1)).toFixed(1);
+ $('startMotion').max=sec-.1;$('startMotion').value=(p.begin/FPS).toFixed(1);
+ $('travel').max=(sec-+$('startMotion').value).toFixed(1);$('travel').value=((p.end-p.begin)/FPS).toFixed(1);
  for(const id of ['startMotion','travel'])$(id).previousElementSibling.value=$(id).value+' s';
  const options=[new Option('Scena','-1')];
  parts.forEach((v,i)=>{
@@ -197,7 +197,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('stepBack').onclick=()=>{if(draft.history.length)draft.nodes=draft.history.pop();else if(draft.nodes.length>1)draft.nodes.pop();draw(0)};
  $('redraw').onclick=()=>{draft.history.push(draft.nodes);draft.nodes=draft.nodes.slice(0,1);draw(0)};
  $('dropPath').onclick=()=>finishMotion(false);$('applyPath').onclick=()=>finishMotion(true);
- $('clearRoute').onclick=()=>{const p=parts[active];p.route=null;p.cache=null;refresh()};
+ $('clearRoute').onclick=()=>{const p=parts[active];p.route=null;p.keys=[];p.cache=null;refresh()};
  for(const [id,direction] of [['behind',-1],['front',1]])$(id).onclick=()=>{
   const p=parts[active],order=sortedLayers(),q=order[order.indexOf(p)+direction];if(!q)return;
   [p.z,q.z]=[q.z,p.z];refresh()
@@ -208,8 +208,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(id==='zoom'||id==='angle')p[id]=+e.target.value;
   else if(id==='ending')p.ending=e.target.value;
   else if(id==='travel'||id==='startMotion'){
-   p.delay=+$('startMotion').value*1000/duration;
-   p.span=Math.min(1-p.delay,+$('travel').value*1000/duration);
+   p.begin=Math.round(+$('startMotion').value*FPS);
+   p.end=Math.min(frameCount(),p.begin+Math.round(+$('travel').value*FPS));
   }else p[id]=e.target.checked;
   refresh();
  };

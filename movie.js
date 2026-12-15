@@ -28,16 +28,16 @@ async function encode(){
  if(meta.decoderConfig?.description)config=new Uint8Array(meta.decoderConfig.description)
  },error(e){error=e}});
  try{
- enc.configure({codec:'avc1.420028',width:c.width,height:c.height,bitrate:16000000,framerate:30,latencyMode:'realtime',avc:{format:'avc'}});
- for(let i=0;i<duration*.03;i++){
+ enc.configure({codec:'avc1.420028',width:c.width,height:c.height,bitrate:16000000,framerate:FPS,latencyMode:'realtime',avc:{format:'avc'}});
+ for(let i=0;i<frameCount();i++){
  if(error)throw error;
- draw(i*1000/30,i===0);
- const frame=new VideoFrame(c,{timestamp:Math.round(i*1e6/30)});
+ draw(frameMs(i));
+ const frame=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS)});
  try{enc.encode(frame,{keyFrame:i%90===0})}finally{frame.close()}
- if(i%8===0){statusEl.textContent='Tworzenie MP4 · '+Math.floor(i/(duration*.0003))+'%';await new Promise(r=>setTimeout(r,0))}
+ if(i%8===0){statusEl.textContent='Tworzenie MP4 · '+Math.floor(i/(frameCount()/100))+'%';await new Promise(r=>setTimeout(r,0))}
  if(enc.encodeQueueSize>8)await enc.flush()
  }
- await enc.flush();if(!config||samples.length!==duration*.03||samples.some((s,i)=>i&&s.time<samples[i-1].time))throw Error();
+ await enc.flush();if(!config||samples.length!==frameCount()||samples.some((s,i)=>i&&s.time<samples[i-1].time))throw Error();
  return mp4(samples,config)
  }finally{if(enc.state!=='closed')enc.close()}
 }
@@ -46,7 +46,7 @@ async function record(){
  if(!mime)throw Error();
  statusEl.textContent='Nagrywanie · pozostaw tę kartę otwartą do końca filmu';
  draw(0,true);
- const stream=c.captureStream(30),data=[];
+ const stream=c.captureStream(FPS),data=[];
  try{
  let r=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16000000});
  return await new Promise((ok,fail)=>{
