@@ -7,9 +7,35 @@ async function asset(url){
  if(!r.ok)throw Error('HTTP '+r.status);
  return r;
 }
-self.onmessage=async({data:{id,bitmap}})=>{
- const send=(data,transfer=[])=>self.postMessage({id,...data},transfer);
- const stage=label=>send({stage:label});
+let cpuModel,useCPU=false;
+async function bodyPixCPU(pixels,width,height,stage){
+ if(!cpuModel){
+  stage('TensorFlow.js · CPU');
+  importScripts('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+  await self.tf.setBackend('cpu');await self.tf.ready();
+  stage('BodyPix · JS');
+  importScripts('https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.2.1/dist/body-pix.min.js');
+  stage('BodyPix · wagi');
+  cpuModel=await self.bodyPix.load({architecture:'MobileNetV1',outputStride:16,multiplier:0.75,quantBytes:2});
+ }
+ stage('BodyPix · analiza CPU');
+ const rgb=new Int32Array(width*height*3);
+ for(let i=0,k=0;i<pixels.length;i+=4){rgb[k++]=pixels[i];rgb[k++]=pixels[i+1];rgb[k++]=pixels[i+2]}
+ const tensor=self.tf.tensor3d(rgb,[height,width,3],'int32');
+ try{
+  const result=await cpuModel.segmentPerson(tensor,{internalResolution:Math.min(1,385/Math.max(width,height)),segmentationThreshold:.55,maxDetections:1,scoreThreshold:.4});
+  const pose=result.allPoses?.[0],joints=[],alpha=Float32Array.from(result.data);
+  const map=[0,2,5,7,8,11,12,13,14,15,16,23,24,25,26,27,28];
+  if(pose&&pose.score>=.32&&alpha.some(Boolean)){
+   pose.keypoints.forEach(({position,score},i)=>joints[map[i]]={x:position.x/width,y:position.y/height,visibility:score});
+  }
+  return {joints,alpha,w:width,h:height,engine:'BodyPix CPU'};
+ }finally{tensor.dispose()}
+}
+async function mediaPipe(pixels,width,height,stage){
+ const canvas=new OffscreenCanvas(width,height);
+ canvas.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0);
+ const bitmap=canvas.transferToImageBitmap();
  try{
   if(!detector){
    stage('Biblioteka JS');
@@ -30,8 +56,31 @@ self.onmessage=async({data:{id,bitmap}})=>{
   const result=detector.detect(bitmap);
   try{
    const mask=result.segmentationMasks?.[0],alpha=mask?mask.getAsFloat32Array().slice():null;
-   send({result:{joints:result.landmarks[0]||[],alpha,w:mask?.width,h:mask?.height}},alpha?[alpha.buffer]:[]);
+   return {joints:result.landmarks[0]||[],alpha,w:mask?.width,h:mask?.height,engine:'MediaPipe'};
   }finally{result.close?.()}
+ }finally{bitmap.close()}
+}
+self.onmessage=async({data:{id,pixels,width,height}})=>{
+ const send=(data,transfer=[])=>self.postMessage({id,...data},transfer);
+ const stage=label=>send({stage:label});
+ try{
+  let result;
+  if(!useCPU){
+   try{
+    stage('Sprawdzenie WebGL 2');
+    if(!detector){
+     const gl=new OffscreenCanvas(2,2).getContext('webgl2');
+     if(!gl)throw Error('brak WebGL 2');
+     gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    result=await mediaPipe(pixels,width,height,stage);
+   }catch(e){
+    stage('Tryb CPU · '+String(e.message).slice(0,90));
+    try{detector?.close()}catch{}
+    detector=null;useCPU=true;
+   }
+  }
+  if(useCPU)result=await bodyPixCPU(pixels,width,height,stage);
+  send({result},result.alpha?[result.alpha.buffer]:[]);
  }catch(e){send({error:String(e?.message||e).slice(0,200)})}
- finally{bitmap.close()}
 };

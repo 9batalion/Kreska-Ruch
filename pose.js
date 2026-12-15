@@ -5,7 +5,7 @@ const limbs=[
  ['Prawa ręka',12,14,16,20],['Lewa ręka',11,13,15,19],
  ['Prawa noga',24,26,28,32],['Lewa noga',23,25,27,31]
 ];
-const poseURL=new URL('pose-worker.js?v=01a1',document.currentScript.src);
+const poseURL=new URL('pose-worker.js?v=01a2',document.currentScript.src);
 let sequence=0,idleTimer;
 function releaseWorker(){
  clearTimeout(idleTimer);poseWorker?.terminate();poseWorker=null;
@@ -52,8 +52,8 @@ function detectBody(test=false){
    const scale=Math.min(1,850/Math.max(source.width,source.height)),g=surface(Math.max(1,Math.round(source.width*scale)),Math.max(1,Math.round(source.height*scale)));
    g.drawImage(source,0,0,g.canvas.width,g.canvas.height);
    if(test)source.close();
-   const bitmap=await createImageBitmap(g.canvas);
-   if(done){bitmap.close();return}
+   const {width,height}=g.canvas,pixels=g.getImageData(0,0,width,height).data;
+   if(done)return;
    try{
     stage(poseWorker?'Wznowienie':'Start wątku');
     poseWorker??=new Worker(poseURL);
@@ -65,8 +65,8 @@ function detectBody(test=false){
      else if(data.error)fail(data.error);
      else if(data.result)finish(null,data.result);
     };
-    poseWorker.postMessage({id,bitmap},[bitmap]);
-   }catch(e){bitmap.close();throw e}
+    poseWorker.postMessage({id,pixels,width,height},[pixels.buffer]);
+   }catch(e){throw e}
   }
   run().catch(fail);
  });
@@ -138,8 +138,9 @@ async function analyzePose(test){
  const note=$('poseNote');
  try{
   const data=await detectBody(test);
+  $('poseLog').textContent+=data.engine+' · '+data.joints.filter(Boolean).length+' punktów';
   if(test){
-   note.textContent='Test bez zmian w projekcie. Punkty: '+data.joints.length+', widoczne kończyny: '+chains(data).length+', maska: '+(data.alpha?'tak':'nie')+'.';
+   note.textContent='Test bez zmian w projekcie. Punkty: '+data.joints.filter(Boolean).length+', widoczne kończyny: '+chains(data).length+', maska: '+(data.alpha?'tak':'nie')+'.';
    return;
   }
   poseData=data;
