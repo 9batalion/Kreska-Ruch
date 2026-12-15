@@ -12,7 +12,7 @@ Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wy
 
 ## Jak wznowić
 
-**Następne zadanie to 03A. Jeśli dostępne są Safari na fizycznym iPhonie i WebGL 2, uzupełnij również otwarte próby 01 i 02.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
+**Następne zadanie to porównanie masek 03A–03B i test importu 03D–03F na Pages. Potem uzupełnianie tła 03C. Jeśli dostępne są Safari na fizycznym iPhonie i WebGL 2, uzupełnij również otwarte próby 01 i 02.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
 
 Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
 
@@ -95,6 +95,14 @@ Przykład — na pierwszym zdjęciu jest gałąź. Z drugiego zdjęcia wycinamy 
 
 Odbiór — na GitHub Pages wczytać dwie fotografie, ustawić ptaka na gałęzi i wyeksportować przelot po łuku. Sprawdzić początek i koniec trasy, brak śladów i linii pomocniczych, nieruchomość papieru oraz tę samą trasę po zmianie rozdzielczości. Dodać trzeci obraz i niezależną trasę. Sprawdzić przesłanianie, przypięcie elementu do ruchomej warstwy oraz zachowanie sceny po anulowaniu importu. Powtórzyć w Chrome i Safari na iPhonie.
 
+### Wyniki 03A–03F • 15.12.2026 • [97ad8f2](https://github.com/9batalion/Kreska-Ruch/commit/97ad8f23c8df95ea05daf7a113658314a40d202d)
+
+- **03A–03B w toku.** Narzędzie „Punkt” porównuje koszt przejścia przez krawędzie od wskazanego miejsca i od tła. Filtruje spójne obszary na CPU. Dla zbliżonych kolorów może być potrzebna korekta obrysem, pędzlem i gumką. Pozostaje porównanie z MediaPipe Interactive Image Segmenter oraz test cienkich detali.
+- **03D–03F wdrożone, odbiór częściowy.** Do sześciu dodatkowych wycinków. Każdy ma własną maskę, punkt zaczepienia, skalę, obrót, kolejność i opcjonalne powiązanie z inną warstwą. Trasa jest zapisana względem kadru. Przy przypięciu ruch rodzica obejmuje również trasę. Punkty wyznaczają krzywe Béziera. Przebytą odległość wyznacza tabela długości łuku. Dostępne są czas startu, czas ruchu, łagodzenie, obrót wzdłuż drogi, zatrzymanie, powrót i pętla. Stawy szkieletu pozostają połączone, bez osobnych tras.
+- **Chrome na GitHub Pages.** Do przykładowego zdjęcia dodano samolot, wyznaczono trasę czterema kliknięciami, włączono obrót w kierunku lotu. Eksport 1280 × 854 zakończył się linkiem do MP4 o wielkości 9,5 MB.
+- **Lokalny Chromium.** Przesunięcie, trasa z 25 punktami, anulowanie zmiany, eksport 960 px, anulowanie importu, dwie warstwy z pliku JPEG wybrane punktem i obrysem, zmiana kolejności, przypięcie i ustawienie osi. Przy szerokości 390 px nie było poziomego przewijania. Osobny film kontrolny ma 180 klatek H.264, 1280 × 854 i 6 s. Na próbkach klatek tło pozostało nieruchome, bez linii pomocniczych.
+- **Do sprawdzenia na Pages.** Import różnych zdjęć i PNG z przezroczystością, dwie niezależne trasy, porównanie po zmianie rozdzielczości i pełna próba na fizycznym iPhonie. W 03C pozostaje porównanie metod naprawy tła pod elementami wyciętymi ze sceny bazowej.
+
 ## 04 • Mechanika — pierwsza pełna animacja
 
 - [ ] **04A** Zegar analogowy. W ramce zegara szukać tarczy przez transformatę Hougha i dopasowanie elipsy. Wykryć odcinki wskazówek, ich wspólną oś i wyciąć je. Pominąć zegary cyfrowe. Przy braku pewności umożliwić dotknięcie osi.
@@ -142,3 +150,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 | 15.12.2026 | 5fc6e67 | Pages opublikowane. Potwierdzono ręczne połączenia i testy syntetyczne. Ładowanie realnego modelu na Pages nierozstrzygnięte. | 01A |
 | 15.12.2026 | 218888d | Chrome na Pages, wykrywanie CPU potwierdzone na zdjęciu kontrolnym. Przerwanie i ponowienie działa. | Odbiór 01 na iPhonie oraz 02A |
 | 15.12.2026 | b5dad43 | Wykrywanie obiektów, wybór i edycja maski na Pages. Dwie wersje SSD sprawdzone w Chrome. | 03A oraz otwarte próby Safari i WebGL 2 |
+| 15.12.2026 | 97ad8f2 | Warstwy z kolejnych zdjęć i trasy 2D. Chrome na Pages potwierdził edycję trasy i eksport MP4. | Porównanie masek 03A–03B, odbiór importu 03D–03F, potem 03C |

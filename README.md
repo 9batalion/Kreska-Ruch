@@ -45,3 +45,11 @@ Wybierz **Obiekty na zdjęciu → Wykryj obiekty**. Domyślna wersja SSD MobileN
 5. Ustaw oś, zakres i ruch w panelu warstwy. Detektor rozpoznaje cały obiekt. Rozdzielanie na części i dobór gestów pozostają osobnymi zadaniami.
 
 Próby kontrolne wczytują [fotografię Darknet](https://github.com/pjreddie/darknet/blob/master/data/dog.jpg) tylko do podglądu detekcji. Podwójny kadr służy do sprawdzania wyboru dwóch wystąpień tej samej klasy. Miniatura, ramki i etykiety są poza płótnem filmu.
+
+## Animacja po własnej trasie na [GitHub Pages](https://9batalion.github.io/Kreska-Ruch/)
+
+1. Wczytaj scenę. Aby tło było nieruchome, ustaw ruch głównego obiektu na **Bez ruchu**. W przykładzie możesz też wyłączyć motyla.
+2. Wybierz **＋ Dodaj ze zdjęcia**. Wskaż element punktem lub obrysuj go i popraw maskę pędzlem albo gumką. Dla gotowego przezroczystego PNG możesz od razu zatwierdzić cały obraz. Do szybkiego testu służy **Samolot z papieru**.
+3. Wybierz **Przesuń**, dotknij miejsca startu i zatwierdź. Dostosuj skalę, obrót i oś. Domyślne odniesienie to scena. Po wybraniu innej warstwy jako nadrzędnej jej ruch obejmie też wycinek i jego trasę.
+4. Wybierz **Rysuj trasę**. Zacznij od niebieskiego punktu, przeciągnij palec lub stukaj w kolejne miejsca. Przesuwaj punkty, aby poprawić łuk. Wybierz **Gotowe** i ustaw czas oraz zachowanie na końcu. Ruch warstwy dodaje się do ruchu po trasie. Jeśli zależy Ci na dokładnym prowadzeniu osi po linii, pozostaw **Bez ruchu** jako ruch lokalny.
+5. Możesz dołożyć do sześciu elementów z innych obrazów. Zmiana kolejności dotyczy ruchomych warstw. Pojedyncze stawy szkieletu nie mają niezależnych tras.
