@@ -44,7 +44,18 @@ function routeTime(p,frame){
  }
  return {f,reverse};
 }
+function extendFilm(seconds){
+ if(busy||edit)return;
+ const select=$('length'),total=duration/1000+seconds,label=total+' s';
+ if(!Array.from(select.options).some(o=>o.value===label)){
+  const next=Array.from(select.options).find(o=>parseInt(o.value)>total);
+  select.add(new Option(label,label),next??null);
+ }
+ select.value=label;
+ resizeClock();
+}
 function resizeClock(){
+ $('timeMsg').textContent='';
  const newDuration=parseInt($('length').value)*1000,n=Math.round(newDuration*FPS/1000),ratio=n/frameCount();
  const stretch=$('stretchT').checked,scale=f=>Math.round(f*ratio),scaleKey=f=>Math.round(f*(n-1)/(frameCount()-1));
  const clipped=parts.filter(p=>p.first>=n||p.last>n||p.keys.some(k=>k.t>=n)||p.route&&p.end>n);
@@ -99,7 +110,7 @@ function syncTimeline(){
  $('timeline').hidden=!!edit;
  if(edit)return;
  $('tracks').classList.toggle('expanded',expanded);
- $('lanes').style.width=scaleT*100+'%';setText('fit',scaleT+'×');setText('end',duration/1000+' s');
+ $('lanes').style.width=scaleT*100+'%';setText('fit',scaleT+'×');setText('end',duration/1000+' s');setText('totalTime',duration/1000+' s');
  setText('expandT',expanded?'Zwiń':'Tory ('+parts.length+')');
  for(const id of ['expandT','loopT','soloT','lockT','muteT','trackOpts','rangeBtn'])
   pressed(id,({expandT:expanded,loopT:looping,soloT:solo===p,lockT:p?.locked,muteT:p?.muted,trackOpts:!$('clipBox').hidden,rangeBtn:!$('rangeBox').hidden})[id]);
@@ -110,7 +121,7 @@ function syncTimeline(){
  ruler.setAttribute('role','slider');ruler.tabIndex=0;ruler.setAttribute('aria-label','Klatka filmu');ruler.setAttribute('aria-valuemax',n-1);
  elem(names,'span','unit','30 kl./s');
  const width=Math.max(150,$('scrollT').clientWidth)*scaleT;
- const step=[1,3,5,10,15,30,60,90,120].find(s=>s*width/n>=36)||120;
+ const step=[1,3,5,10,15,30,60,90,120].find(s=>s*width/n>=36)||FPS*Math.ceil(36*n/(FPS*width));
  for(let f=0;f<n;f+=step){
   const tick=elem(ruler,'span','tick',f%FPS===0?f/FPS+'s':String(f));
   tick.style.left=pct(f);
@@ -173,6 +184,9 @@ function updateLoop(){
 }
 window.addEventListener('DOMContentLoaded',()=>{
  const click=(id,fn)=>$(id).onclick=fn;
+ for(const button of $('extendFilm').querySelectorAll('button')){
+  button.onclick=()=>extendFilm(Number(button.dataset.add));
+ }
  click('sampleKeys',()=>{
   try{newPlane()}catch(e){setText('importNote',e.message);return}
   const p=parts[active],n=frameCount();

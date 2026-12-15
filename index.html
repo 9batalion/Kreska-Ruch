@@ -35,7 +35,7 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 #how{font-size:12px;color:#686a65}
 @media(min-width:851px){section{align-self:start;position:sticky;top:8px}}
 </style>
-<link rel="stylesheet" href="timeline.css?v=08b1">
+<link rel="stylesheet" href="timeline.css?v=08c2">
 <header><strong>Kreska <em>Ruch</em></strong><button class="primary" id="open">＋ Wczytaj zdjęcie</button><input hidden type="file" id="file" accept="image/*"></header>
 <main><section>
 <figure><canvas id="c" aria-label="Podgląd szkicu. Edytuj obrys lub punkt obrotu."></canvas></figure>
@@ -49,6 +49,10 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 </nav>
 <div id="tracks"><div id="names"></div><div id="scrollT"><div id="lanes"><div id="ruler"></div><div id="bars"></div><div id="needle"></div></div></div></div>
 <div class="tools"><button id="expandT">Tory</button><button id="trackOpts">Ustaw tor</button><button id="cue">＋ Znacznik</button><button id="rangeBtn">Zakres</button></div>
+<div id="extendFilm" class="tools" role="group" aria-label="Przedłuż film">
+<span>Film <b id="totalTime" aria-live="polite">6 s</b></span>
+<button data-add="5">+5 s</button><button data-add="10">+10 s</button><button data-add="15">+15 s</button>
+</div>
 <div id="clipBox" hidden>
 <div class="tools"><button id="muteT">Ukryj</button><button id="soloT">Solo</button><button id="lockT">Zablokuj</button><button id="restoreT">Cały film</button></div>
 <div class="tools"><button id="clipIn">Od głowicy</button><button id="clipOut">Do głowicy</button><button id="shiftT">Przesuń tu</button></div>
@@ -122,4 +126,4 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <label><input type="checkbox" id="stretchT"> Rozciągaj ruch przy zmianie długości</label><button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
 <small role="status" id="status"></small></aside></main>
 <small id="credit">Przykład na podstawie <a href="https://www.flickr.com/photos/vultilion/6056698931/">flower.jpg</a> · danielbuechele / scikit-learn · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · szkic i animacja</small><footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
-<script src="base.js?v=01a3"></script><script src="movie.js?v=08b1"></script><script src="timeline.js?v=08b1"></script><script src="motion.js?v=08b1"></script><script src="studio.js?v=05a2"></script><script src="pose.js?v=08b1"></script><script src="objects.js?v=08b1"></script></html>
+<script src="base.js?v=01a3"></script><script src="movie.js?v=08b1"></script><script src="timeline.js?v=08c2"></script><script src="motion.js?v=08b1"></script><script src="studio.js?v=08c2"></script><script src="pose.js?v=08b1"></script><script src="objects.js?v=08b1"></script></html>

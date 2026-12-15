@@ -61,3 +61,7 @@ Próby kontrolne wczytują [fotografię Darknet](https://github.com/pjreddie/dar
 - Dla własnego wycinka najpierw narysuj trasę. W **Ustaw tor** wybierz postęp od 0 do 100% i zapisz romb w bieżącej klatce. Powtórz w innej klatce. Do pierwszego klucza i po ostatnim obowiązuje ich wartość brzegowa. Jeden klucz oznacza stałe położenie na trasie. **Resetuj** usuwa klucze i wraca do automatycznego czasu przejazdu.
 - **Od głowicy** i **Do głowicy** przycinają widoczność. **Cały film** przywraca widoczność na całej osi. **Przesuń tu** przenosi początek warstwy wraz z jej ruchem. **Ukryj** i **Solo** wpływają także na film. Przed eksportem sprawdź te opcje.
 - **Zakres** pozwala zapętlić fragment podglądu i przejść do nazwanych znaczników. Eksport obejmuje całą długość. Zmiana długości domyślnie zachowuje momenty kluczy. Zaznacz **Rozciągaj ruch** przed zmianą długości, aby przeskalować czasy. Projekt pozostaje w otwartej karcie do czasu jej zamknięcia lub zmiany zdjęcia bazowego.
+
+### Przedłużanie filmu
+
+Pod osią czasu w wierszu **Film** wybierz **+5 s**, **+10 s** lub **+15 s**. Przyciski można naciskać wielokrotnie. Łączny czas jest widoczny obok nich. Wcześniejsze długości można przywrócić z listy **Długość**. Domyślnie klucze zachowują czas, a ostatnia wartość pozostaje na końcu trasy. Aby proporcjonalnie rozłożyć ruch na dłuższy film, zaznacz wcześniej **Rozciągaj ruch przy zmianie długości**.

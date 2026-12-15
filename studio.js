@@ -220,11 +220,11 @@ function localPose(p,t,i){
    return {dx,dy,angle};
 }
 // Cel animation. Each wing pose has its own outline and vein endpoints.
-function butterfly(t){
+function butterfly(t,period){
  const p=parts.find(q=>!q.art&&onScreen(q,current()));
  let x=.44*W,y=.415*H,heading=.65;
  if(p){
-  const {dx,dy,angle}=poseAt(p,t,p.phaseIndex??0);
+  const {dx,dy,angle}=poseAt(p,t,p.phaseIndex??0,at);
   const u=(p.cx-p.x)*W-.06*H,v=(p.cy-p.y-.085)*H;
   x=p.x*W+dx+u*Math.cos(angle)-v*Math.sin(angle);
   y=p.y*H+dy+u*Math.sin(angle)+v*Math.cos(angle);
@@ -239,7 +239,7 @@ function butterfly(t){
   const right=i===3||i===4?0:(after[k]-a[k])*.5;
   return a[k]+(b[k]-a[k])*f+u*(1-u)*((1-u)*left-u*right);
  };
- const beats=t*24-18*Math.min(.17,Math.max(0,t-.46)),flap=Math.floor(beats*duration/1000)%8;
+ const beats=t*24-18*Math.min(.17,Math.max(0,t-.46)),flap=Math.floor(beats*period/1000)%8;
  const pose=[0,1,2,3,4,3,2,1][flap];
  const [tip,top,tail,low]=[[58,-51,44,37],[52,-54,41,38],[39,-57,32,36],[23,-55,19,32],[8,-48,8,29]][pose];
  ctx.save();ctx.translate(mix(1)*W,mix(2)*H);ctx.rotate(mix(3));ctx.scale(Math.min(W,H)/570,Math.min(W,H)/570);
@@ -275,7 +275,10 @@ function draw(ms){
  ctx.drawImage(edit&&!designing?original.canvas:background.canvas,0,0);
  if(!edit||designing){
   drawLayers(t,ms);
-  if($('butterfly').checked&&!solo)butterfly(t);
+  if($('butterfly').checked&&!solo){
+   const flower=parts.find(p=>p.bloom);
+   butterfly(flower?layerPhase(flower,current()):t,flower?frameMs(flower.period):duration);
+  }
  }
  ctx.globalCompositeOperation='multiply';ctx.drawImage(texture.canvas,0,0);ctx.globalCompositeOperation='source-over';
  if(designing)drawGuide();
