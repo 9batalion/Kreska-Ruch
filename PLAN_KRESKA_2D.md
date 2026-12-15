@@ -2,6 +2,14 @@
 
 Stan z 15.12.2026 • [Aplikacja](https://9batalion.github.io/Kreska-Ruch/) • [Repozytorium](https://github.com/9batalion/Kreska-Ruch)
 
+## Warunek odbioru wszystkich 21 zadań — GitHub Pages
+
+Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wykonuje cały proces w przeglądarce, od wczytania zdjęcia przez rozpoznanie, wycinanie i animację 2D aż do pobrania filmu. Bez instalacji, lokalnego serwera, kluczy API lub osobnej usługi obliczeniowej. Zdjęcia pozostają na urządzeniu.
+
+- Publikujemy statyczne zasoby ze ścieżkami względem katalogu projektu. Wersje skryptów, Workerów, WASM i wag muszą być zgodne po aktualizacji. Preferujemy zasoby z tego samego Pages po sprawdzeniu licencji. Zewnętrzne źródła plików statycznych trzeba przetestować bezpośrednio z domeny aplikacji.
+- Modele działają na urządzeniu. Dobieramy wersje z obsługą CPU/WASM, aby sprzętowa akceleracja była opcjonalna. Jeśli model nie działa w tych warunkach, wybieramy lżejszy lub inny algorytm przeglądarkowy.
+- Każdy etap sprawdzamy na opublikowanej wersji w Safari na iPhonie i Chrome na komputerze. Zapisujemy commit, urządzenie, wynik i ograniczenia. Test lokalny, symulacja lub działający tryb ręczny nie potwierdzają działania automatyki. Do czasu weryfikacji oznaczamy funkcję jako niepotwierdzoną.
+
 ## Jak wznowić
 
 **Następne zadanie to 01A.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
