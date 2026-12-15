@@ -23,22 +23,26 @@ select{display:block;width:100%;margin-top:7px;padding:10px 4px;background:#fff9
 aside>.primary{display:block;width:100%;margin-top:22px}
 [hidden]{display:none!important}footer{border-top:1px solid var(--line);padding:16px 0}#status{display:block;margin-top:9px}
 @media(max-width:850px){main{grid-template-columns:1fr;margin:14px 0;gap:15px}figure{height:min(45vh,68vw);padding:2%}header{height:70px}strong{font-size:26px}header .primary{padding:10px}nav{margin:8px 0}div.modes{grid-template-columns:repeat(4,1fr);gap:4px}div.modes button{padding:11px 1px;font-size:13px}h2{font-size:22px;margin-bottom:10px}p{margin:8px 0;min-height:0}}
-</style>
+aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;padding:10px 6px}#layers{margin:0;min-width:0}input[type=checkbox]{width:auto;margin:2px 6px 2px 0}#tip{color:var(--blue)}#credit a{font:inherit;border:none;text-decoration:underline;padding:0}canvas{touch-action:none}header{height:74px}main{margin:18px 0}</style>
 <header><strong>Kreska <em>Ruch</em></strong><button class="primary" id="open">＋ Wczytaj zdjęcie</button><input hidden type="file" id="file" accept="image/*"></header>
 <main><section>
-<figure><canvas id="c" aria-label="Podgląd szkicu. Dotknij, by wskazać miejsce ruchu."></canvas></figure>
+<figure><canvas id="c" aria-label="Podgląd szkicu. Edytuj obrys lub punkt obrotu."></canvas></figure>
 <nav><button id="play" aria-label="Pauza">Ⅱ</button><span id="time">0.0</span><input aria-label="Pozycja filmu" id="seek" type="range" min="0" max="6000" value="0"><span id="end">6s</span></nav>
-<div class="row"><small id="info"></small><button id="reset">Wyśrodkuj ruch</button></div>
-</section>
-<aside><h2>Jak poruszyć szkic?</h2>
-<div class="modes"><button data-mode="auto">Auto</button><button data-mode="portrait">Portret</button><button data-mode="wind">Wiatr</button><button data-mode="water">Woda</button></div>
+<div class="row"><small id="info"></small><button id="reset">Automatyczne wycięcie</button></div>
 <p id="tip"></p>
-<label>Siła ruchu <output></output><input type="range" id="power" value="54"></label>
+</section>
+<aside><h2>Animacja wycinankowa</h2>
+<div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
+<div class="row"><button id="cut">＋ Obrysuj część</button><button id="pivot">Ustaw oś</button></div>
+<div class="row" id="editor" hidden><button id="undo">Cofnij</button><button id="cancel">Anuluj</button><button id="finish" class="primary">Wytnij</button></div>
+<label>Ruch warstwy<select id="action"><option value="tilt">Obrót na zawiasie</option><option value="jump">Podskok</option><option value="fly">Lot po łuku</option><option value="spin">Pełny obrót</option><option value="still">Bez ruchu</option></select></label>
+<label id="amount">Zakres ruchu <output></output><input type="range" min="-100" id="power" value="54"></label>
+<label><input type="checkbox" id="butterfly"> Dodaj rysowanego motyla</label>
 <label>Nacisk ołówka <output></output><input type="range" id="lead" value="58"></label>
 <label>Ziarno papieru <output></output><input type="range" id="grain" value="48"></label>
 <div class="row"><label>Długość<select id="length"><option>3 s</option><option selected>6 s</option><option>9 s</option><option>12 s</option></select></label>
 <label>Dłuższy bok<select id="size"><option>960 px</option><option selected>1280 px</option><option>1920 px</option></select></label></div>
 <button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
 <small role="status" id="status"></small></aside></main>
-<footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
+<small id="credit">Przykład na podstawie <a href="https://www.flickr.com/photos/vultilion/6056698931/">flower.jpg</a> · danielbuechele / scikit-learn · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · szkic i animacja</small><footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
 <script src="base.js"></script><script src="movie.js"></script><script src="studio.js"></script></html>

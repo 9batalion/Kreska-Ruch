@@ -1,16 +1,20 @@
-# Kreska Ruch
+# Kreska Ruch 2D
 
-Otwórz index.html w aktualnym Chrome lub Safari albo udostępnij katalog główny gałęzi main w GitHub Pages. Bez instalacji i bez serwera obliczeniowego. Zdjęcie pozostaje w przeglądarce.
+Otwórz index.html w aktualnym Chrome lub Safari. Aplikacja działa lokalnie i nie wysyła zdjęć na serwer.
 
-1. Wczytaj zdjęcie. Auto szuka twarzy en face, w pozostałych przypadkach symuluje głębię wokół środka kadru.
-2. Możesz wybrać Portret i dotknąć środka twarzy, Wiatr i dotknąć np. kwiatu lub Wodę i wskazać brzeg. Wyśrodkuj ruch usuwa własny punkt.
-3. Dostosuj siłę, ołówek i fakturę. Wybierz 3, 6, 9 lub 12 sekund i rozdzielczość. Kadr zachowuje proporcje z zaokrągleniem do parzystych wymiarów.
-4. Eksportuj film i pobierz go przed kolejną zmianą. WebCodecs tworzy MP4 H.264 30 kl./s. Awaryjnie MediaRecorder nagrywa w czasie rzeczywistym do MP4 albo WebM. Pozostaw kartę na pierwszym planie. Przy spowolnieniach zmniejsz rozmiar.
+## Pierwsza animacja
 
-Ruch to okresowe przesunięcia lokalnych fragmentów rysunku. Papier pozostaje nieruchomy. Program nie rekonstruuje zasłoniętych części sceny ani anatomii. Przy silnym ruchu tło obok obiektu może się odkształcać. Detekcja twarzy jest przybliżona.
+1. Wczytaj zdjęcie. Aplikacja porównuje kolory tła przy krawędziach z wnętrzem kadru. Najlepiej sprawdza się pojedynczy obiekt na kontrastowym tle.
+2. Jeśli automat pominął obiekt albo wybrał za dużo, wybierz **Obrysuj część**. Objedź element palcem lub zaznacz punkty konturu, a następnie wybierz **Wytnij**. Pierwszy obrys zastępuje wynik automatu. Następne dodają osobne warstwy, maksymalnie sześć.
+3. Wybierz **Ustaw oś** i dotknij miejsca połączenia, np. barku lub nasady skrzydła. Wybierz obrót na zawiasie, podskok, lot po łuku, pełny obrót lub bezruch. Ujemny zakres odwraca kierunek. Dla każdej części możesz wybrać inny ruch.
+4. Ustaw długość i rozdzielczość. Wybierz **Eksportuj film**, a następnie **Pobierz**. Przed kolejną zmianą zapisz gotowy film. WebCodecs tworzy MP4 H.264 w 30 kl./s. Awaryjnie MediaRecorder zapisuje MP4 albo WebM w czasie rzeczywistym. Zostaw kartę aktywną.
+
+## Technika
+
+Szkic, tło, wycięte elementy i ziarno papieru są oddzielnymi warstwami. Każda wycinanka zachowuje kształt i porusza się wyłącznie przez obrót oraz przesunięcie. Ubytki tła są wypełniane na podstawie odcieni wokół obrysu. Przy dużych ruchach mogą być widoczne uproszczone miejsca. Unikaj nakładających się obrysów, bo zaznaczone piksele mogą się powtórzyć. Program nie zgaduje anatomii ani zasłoniętych szczegółów.
+
+Opcjonalny motyl to osobny rysunek z pięcioma pozami skrzydeł. W czasie lądowania podąża za pierwszą warstwą. Po wczytaniu własnego zdjęcia ten dodatek jest wyłączony.
 
 ## Źródła
 
-Z [Kreski](https://github.com/9batalion/Kreska/blob/main/index.html) pochodzą pawilon, detektor LBP z informacją licencyjną w base.js i eksport w movie.js. studio.js adaptuje metodę lokalnego kontrastu grafitu i dodaje kreskowanie, ziarno i animację.
-
-Osobny przykład Ruch.mp4 wykorzystuje [flower.jpg](https://www.flickr.com/photos/vultilion/6056698931/) ze zbioru scikit-learn, autor podany w zbiorze jako danielbuechele, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Zmiany obejmują szkic i animację w trybie Wiatr.
+Metoda kontrastu grafitu i eksport w movie.js pochodzą z projektu [Kreska](https://github.com/9batalion/Kreska). Wbudowany przykład w base.js i film demonstracyjny wykorzystują [flower.jpg](https://www.flickr.com/photos/vultilion/6056698931/) ze zbioru scikit-learn, autor podany w zbiorze jako danielbuechele, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Zmiany obejmują szkic, wycięcie kwiatu i animację z motylem.
