@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kreska Ruch • Studio animacji</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1240px,93%);background:#f6f5f0;color:#242623;font:15px system-ui,sans-serif;--blue:#284cd5;--line:#d6d6cc}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:94px;border-bottom:1px solid var(--line)}strong{font: bold 32px Georgia;letter-spacing:-1.6px}em{font-weight:400;color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:36px;margin:32px 0}
+button,a,select{cursor:pointer;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;font:600 14px system-ui;padding:12px;text-align:center;text-decoration:none}
+button:hover,a:hover{border-color:var(--blue)}.primary{background:var(--blue);color:white;border-color:transparent;padding:14px 20px}
+figure{margin:0;display:grid;place-items:center;background:#e6e5de;height:clamp(380px,61vh,745px);border-radius:12px;overflow:hidden;padding:4%}
+canvas{display:block;max-width:100%;max-height:100%;box-shadow:0 6px 21px #37332024;cursor:crosshair;touch-action:manipulation}
+figure{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+nav{margin:16px 0;font:13px monospace}nav button{background:#242623;color:white;width:44px;border-radius:50%;height:44px;padding:0;flex:none}
+input{accent-color:var(--blue);width:100%;min-width:0;margin:12px 0}h2{font:normal 26px Georgia;margin:0 0 16px}
+div.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:#e8ecfc}
+p,small,footer{font-size:13px;color:#686a65;line-height:1.55}p{min-height:42px}
+label{display:block;font-size:14px;font-weight:550;margin-top:12px;flex:1}
+output{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+select{display:block;width:100%;margin-top:7px;padding:10px 4px;background:#fff9}
+aside>.primary{display:block;width:100%;margin-top:22px}
+[hidden]{display:none!important}footer{border-top:1px solid var(--line);padding:16px 0}#status{display:block;margin-top:9px}
+@media(max-width:850px){main{grid-template-columns:1fr;margin:14px 0;gap:15px}figure{height:min(45vh,68vw);padding:2%}header{height:70px}strong{font-size:26px}header .primary{padding:10px}nav{margin:8px 0}div.modes{grid-template-columns:repeat(4,1fr);gap:4px}div.modes button{padding:11px 1px;font-size:13px}h2{font-size:22px;margin-bottom:10px}p{margin:8px 0;min-height:0}}
+</style>
+<header><strong>Kreska <em>Ruch</em></strong><button class="primary" id="open">＋ Wczytaj zdjęcie</button><input hidden type="file" id="file" accept="image/*"></header>
+<main><section>
+<figure><canvas id="c" aria-label="Podgląd szkicu. Dotknij, by wskazać miejsce ruchu."></canvas></figure>
+<nav><button id="play" aria-label="Pauza">Ⅱ</button><span id="time">0.0</span><input aria-label="Pozycja filmu" id="seek" type="range" min="0" max="6000" value="0"><span id="end">6s</span></nav>
+<div class="row"><small id="info"></small><button id="reset">Wyśrodkuj ruch</button></div>
+</section>
+<aside><h2>Jak poruszyć szkic?</h2>
+<div class="modes"><button data-mode="auto">Auto</button><button data-mode="portrait">Portret</button><button data-mode="wind">Wiatr</button><button data-mode="water">Woda</button></div>
+<p id="tip"></p>
+<label>Siła ruchu <output></output><input type="range" id="power" value="54"></label>
+<label>Nacisk ołówka <output></output><input type="range" id="lead" value="58"></label>
+<label>Ziarno papieru <output></output><input type="range" id="grain" value="48"></label>
+<div class="row"><label>Długość<select id="length"><option>3 s</option><option selected>6 s</option><option>9 s</option><option>12 s</option></select></label>
+<label>Dłuższy bok<select id="size"><option>960 px</option><option selected>1280 px</option><option>1920 px</option></select></label></div>
+<button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
+<small role="status" id="status"></small></aside></main>
+<footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
+<script src="base.js"></script><script src="movie.js"></script><script src="studio.js"></script></html>
