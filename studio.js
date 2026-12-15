@@ -23,8 +23,68 @@ function prepare(){
 function surface(w=W,h=H){
  const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d',{willReadFrequently:true});
 }
+// Look for a single compact warm bloom against cooler foliage. Ignore similar
+// colours near the frame border. Each ray must cross a real colour boundary.
+function bloomContour(){
+ if(Math.min(W,H)<100)return null;
+ const a=frame.data,m=Math.min(W,H),N=720;
+ function red(x,y){const k=4*(Math.round(y)*W+Math.round(x));return a[k]-.5*(a[k+1]+a[k+2])}
+ let x=0,y=0,count=0;
+ const stride=Math.max(1,Math.round(m/200));
+ for(let j=Math.floor(H*.28);j<H*.72;j+=stride)
+  for(let i=Math.floor(W*.28);i<W*.72;i+=stride){
+   if(red(i,j)>38){x+=i;y+=j;count++}
+  }
+ if(count<.055*W*H/(stride*stride))return null;
+ x/=count;y/=count;
+ const rays=Array.from({length:N},(_,i)=>[Math.cos(tau*i/N),Math.sin(tau*i/N)]);
+ let dist=[],quality=0;
+ for(let pass=0;pass<2;pass++){
+  quality=0;dist=[];
+  for(const [u,v] of rays){
+   const sample=r=>red(x+r*u,y+r*v);
+   let radius=0,score=0;
+   const step=Math.max(1,m/400);
+   for(let r=Math.round(m*.15);r<m*.455;r++){
+    const X=x+(r+step*4)*u,Y=y+(r+step*4)*v;
+    if(X<1||X>=W-1||Y<1||Y>=H-1)break;
+    const inside=sample(r-step),outside=sample(r+step);
+    if(inside<20||outside>20||sample(r+step*4)>22)continue;
+    const s=inside-outside+.35*(sample(r-3*step)-sample(r+step*3));
+    if(s>score){score=s;radius=r}
+   }
+   if(score>32)quality++;
+   dist.push(radius);
+  }
+  if(quality<N*.88)return null;
+  const median=dist.slice().sort((a,b)=>a-b)[N/2];
+  const good=dist.map(r=>Math.abs(r-median)<median*(pass ? .15 : .27));
+  if(good.filter(Boolean).length<N*(pass ? .94 : .87))return null;
+  for(let i=0;i<N;i++)if(!good[i]){
+   let l=1,r=1;
+   while(!good[(i-l+N)%N])l++;
+   while(!good[(i+r)%N])r++;
+   dist[i]=(dist[(i-l+N)%N]*r+dist[(i+r)%N]*l)/(l+r);
+  }
+  if(!pass){
+   for(let i=0;i<N;i++){x+=2*dist[i]*rays[i][0]/N;y+=2*dist[i]*rays[i][1]/N}
+  }
+ }
+ const g=surface();g.beginPath();let bottom=0;
+ for(let i=0;i<N;i++){
+  const nearby=[-2,-1,0,1,2].map(j=>dist[(i+j+N)%N]).sort((a,b)=>a-b);
+  // Limit narrow spikes where a ray hit a second flower or the stem.
+  const local=Array.from({length:41},(_,j)=>dist[(i+j-20+N)%N]).sort((a,b)=>a-b)[20];
+  const r=Math.max(local-m*.011,Math.min(local+m*.011,nearby[2]))+m*.0015,X=x+r*rays[i][0],Y=y+r*rays[i][1];
+  g.lineTo(X,Y);bottom=Math.max(bottom,Y);
+ }
+ g.closePath();g.fill();
+ return {mask:g.canvas,automatic:true,bloom:true,name:'Kwiat',x:x/W,y:bottom/H,cx:x/W,cy:y/H,action:'nod',power:34};
+}
 // A small colour model of the border separates an isolated subject from its backdrop.
 function autoCut(){
+ const flower=bloomContour();
+ if(flower){parts=[flower,...parts.filter(p=>p.art)];active=0;return}
  const scale=260/Math.max(W,H),w=Math.max(2,Math.round(W*scale)),h=Math.max(2,Math.round(H*scale));
  const g=surface(w,h);g.drawImage(img,0,0,w,h);
  const a=g.getImageData(0,0,w,h).data,n=w*h,hist=new Float32Array(4096),bins=new Uint16Array(n);
@@ -58,13 +118,15 @@ function autoCut(){
  mask.fill(0);for(const j of best)mask[j]=1;
  for(let i=0;i<n;i++)if((i<w||i>=n-w||i%w===0||i%w===w-1)&&!mask[i])fill(i,0,2);
  const rgba=g.createImageData(w,h);
- let x0=w,x1=0,y0=h,y1=0;
+ let x0=w,x1=0,y0=h,y1=0,area=0;
  for(let i=0;i<n;i++)if(mask[i]!==2){
-  rgba.data[4*i+3]=255;
+  area++;rgba.data[4*i+3]=255;
   x0=Math.min(x0,i%w);x1=Math.max(x1,i%w);y0=Math.min(y0,i/w|0);y1=Math.max(y1,i/w|0);
  }
  g.putImageData(rgba,0,0);
- parts.unshift({mask:g.canvas,automatic:true,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:'tilt',power:32});
+ // A scattered colour patch is unsafe to rotate automatically.
+ const uncertain=area/((x1-x0+1)*(y1-y0+1))<.55||area<n*.045;
+ parts.unshift({mask:g.canvas,automatic:true,uncertain,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:uncertain?'still':'tilt',power:uncertain?20:12});
 }
 function paint(){
  const pressure=+$('lead').value*3.48+56,grain=+$('grain').value*.021;
@@ -122,7 +184,7 @@ function sync(){
  $('power').previousElementSibling.value=(p?.power??0)+'%';
  $('amount').hidden=['still','spin'].includes($('action').value);
  $('info').textContent=W+' × '+H+'  ·  Warstwy: '+parts.length;
- $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.action==='joint'?'Wybierz część i ustaw zakres. Usunięcie obejmuje całą kończynę.':p.automatic?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
+ $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.action==='joint'?'Wybierz część i ustaw zakres. Usunięcie obejmuje całą kończynę.':p.bloom?'Cała korona porusza się wokół nasady. Siłę ugięcia ustawisz w zakresie ruchu.':p.uncertain?'Niepewny obrys. Sprawdź zaznaczenie, obrysuj cały obiekt lub wybierz ruch ręcznie.':p.automatic?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
  $('editor').hidden=!edit;$('finish').hidden=$('undo').hidden=edit!=='cut';
  document.querySelectorAll('button,input,select').forEach(el=>el.disabled=busy||!!edit&&!['undo','finish','cancel'].includes(el.id));
  if(p?.action==='joint')$('action').disabled=true;
@@ -141,6 +203,13 @@ function localPose(p,t,i){
    if(p.action==='joint')return jointPose(p,t);
    const m=Math.min(W,H),phase=tau*t,a=p.power/100,beat=Math.sin(phase+i*.65);
    let dx=0,dy=0,angle=0;
+   if(p.action==='nod'){
+    // A small pivot at the base, plus a smooth load and release on contact.
+    const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+    const load=$('butterfly').checked&&!solo?ease((t-.445)/.055)-ease((t-.63)/.085):0;
+    angle=a*(.052*Math.sin(phase)+.013*Math.sin(phase*2)-.018*load);
+    dy=(p.y-p.cy)*H*a*.044*load;
+   }
    if(p.action==='tilt')angle=a*.52*beat;
    if(p.action==='spin')angle=phase;
    if(p.action==='fly'){dx=m*a*.28*beat;dy=-m*Math.abs(a)*.15*beat*beat;angle=-beat*a*.18}
