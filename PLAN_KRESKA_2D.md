@@ -213,6 +213,12 @@ Odbiór — wskazówka obraca się wokół nieruchomego środka, a tarcza pozost
 
 Odbiór — na próbkach kwiatu i gałęzi poruszają się wyłącznie rozdzielone elementy. Przy błędnym podziale dostępna jest korekta.
 
+### Korekta 05A • 15.12.2026 • [aabb8da](https://github.com/9batalion/Kreska-Ruch/commit/aabb8da)
+
+Drugi kwiat na brzegu przykładu zaburzał histogram tła i wycięcie obejmowało tylko fragment korony. Nowa metoda szuka granicy barw w 720 kierunkach, koryguje środek i ogranicza odstające promienie. Obejmuje całą zwartą koronę w ciepłych kolorach na chłodniejszym tle. Delikatny obrót wokół nasady łączy się z ugięciem przy kontakcie z motylem. Dla małych lub rozproszonych masek ogólnych automat wstrzymuje ruch do ręcznego wyboru. Dla pozostałych ogólnych masek zmniejszono domyślne wychylenie.
+
+W lokalnym Chromium wykryto koronę przy 960, 1280 i 1920 px. W klatkach 47 i 128 podglądu oraz lokalnego MP4 1280 × 854 środek i boczne płatki przesunęły się w poziomie o −9 px, próbka tła o 0 px. Na Pages w Chrome potwierdzono wybór „Kwiat”, „Delikatne ugięcie”, przejście do obu klatek i eksport MP4. Zrzut z Pages przekroczył limit czasu. Pozostaje test wizualny na iPhonie. W 05A pozostają osobne płatki, inne kolory, perspektywy i próby negatywne.
+
 ## 06 • Zwierzęta i anatomia — etap badawczy
 
 - [ ] **06A** Pies i kot. Ocenić model punktów anatomicznych trenowany na AP-10K. Sprawdzić licencję wag, konwersję do ONNX, zgodność z ONNX Runtime Web i wydajność telefonu. Osobno zaplanować segmentację uszu i ogona.
@@ -247,3 +253,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 | 15.12.2026 | 97ad8f2 | Warstwy z kolejnych zdjęć i trasy 2D. Chrome na Pages potwierdził edycję trasy i eksport MP4. | Porównanie masek 03A–03B, odbiór importu 03D–03F, potem 03C |
 | 15.12.2026 | Plan studia | Dodano 08–13. Wersja aplikacji 97ad8f2 bez zmian. | 08A wspólny zegar, 08B widoczna oś czasu, 08C tory, następnie 09 |
 | 15.12.2026 | ad7418f / d605850 | 08 i część 09 na Pages. Potwierdzono wybór klatki, klucz postępu i eksport w Chrome. | 09A pozostałe właściwości, test 08 na iPhonie |
+| 15.12.2026 | aabb8da | Poprawiono maskę i ruch całej korony w przykładzie. | 09A oraz dalsze testy 05A |
