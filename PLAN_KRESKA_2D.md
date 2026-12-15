@@ -1,0 +1,99 @@
+# Kreska Ruch 2D • Plan wykrywania i animacji obiektów
+
+Stan z 15.12.2026 • [Aplikacja](https://9batalion.github.io/Kreska-Ruch/) • [Repozytorium](https://github.com/9batalion/Kreska-Ruch)
+
+## Jak wznowić
+
+**Następne zadanie to 01A.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
+
+Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
+
+## Cel i zakres
+
+Jedno zdjęcie ma dawać krótką animację rysunkową. Analizujemy oryginał, zanim zamienimy go w szkic. Wykrywamy obiekt, wycinamy jego kontur, ustalamy ruchome części i osie, dobieramy gest, a następnie rysujemy klatki na nieruchomym papierze. Bez falowania całego kadru. Gdy brakuje danych, pozostawiamy część w spoczynku i umożliwiamy korektę.
+
+**Ocena zakresu** — 7 etapów, 21 zadań. Mała wersja użytkowa obejmuje etapy 01–03 i jedną animację z 04. Pełny zakres to osobne prace nad mechaniką, roślinami i anatomią. Jeden etap może wymagać kilku sesji. To podział prac, bez gwarancji czasu ani skuteczności modeli.
+
+| Poziom | Co da się uzyskać | Trudność |
+|---|---|---|
+| Rozpoznanie | Detektor COCO ma 80 kategorii, np. rower, samochód, ptak, kot, pies, zegar. Wynik to ramka i klasa. | Średnia |
+| Wycinanie | Maska konkretnego egzemplarza, również po dotknięciu obiektu spoza listy klas. | Średnia |
+| Mechanika | Obrót koła, wskazówki lub sztywnej części wokół znanej osi. | Średnia |
+| Natura | Podział na płatki, liście, skrzydła, ogon i łapy. Każda rodzina wymaga osobnych reguł. | Duża |
+| Pełna akcja | Chód z kontaktem łap z podłożem, lot ptaka i zmiana widoku zasłoniętych części. | Badawcza |
+
+80 kategorii wykrywania nie oznacza 80 gotowych animacji. Pierwszy cel to sześć klas testowych — zegar, rower, samochód, pies, kot i ptak. Kwiaty i drzewa testujemy osobno, bez założenia, że detektor COCO je nazwie.
+
+## Punkt wyjścia
+
+Wersja kodu 5fc6e67. Pages działa z main. studio.js zawiera szkic, wycinanie na podstawie kolorów brzegów, obrysy ręczne, wypełnianie tła i ruchy warstw. pose.js zawiera detekcję człowieka i pary połączonych segmentów. movie.js odpowiada za film. Ręczne stawy, syntetyczny szkielet i MP4 przeszły próby. Automatyczna detekcja na Pages zatrzymała się na ładowaniu. Próba anulowania lokalnie używała symulowanego modelu. **Rzeczywista detekcja na urządzeniu pozostaje niepotwierdzona.** Rysowany motyl w przykładzie jest dodatkiem, a nie wynikiem rozpoznania owada.
+
+## 01 • Najpierw niezawodne ładowanie modeli — priorytet krytyczny
+
+- [ ] **01A** Odtworzyć problem na publicznej stronie. Osobno zmierzyć start Workera, import JS, ładowanie WASM, pobranie wag i pierwszą analizę. Sprawdzić wersje skryptów w pamięci podręcznej, CORS i obsługę importów. Pokazać etap błędu bez ujawniania zdjęcia.
+- [ ] **01B** Zapewnić możliwość przerwania i ponowienia, zwalnianie zasobów, odrzucanie spóźnionych wyników i działanie ręcznej edycji bez sieci. Wersjonować adresy zmienianych skryptów. Przetestować przypięte wersje zależności oraz możliwość hostowania modeli po weryfikacji licencji.
+- [ ] **01C** Sprawdzić prawdziwe zdjęcie osoby z widocznymi stawami, zdjęcie bez osoby oraz celowo niedostępny model. Osobno sprawdzić Chrome i Safari na iPhonie. Brak sprzętu odnotować jako brak testu.
+
+Odbiór — model zwraca sensowne stawy na zdjęciu człowieka, kwiat nie dostaje szkieletu, a błąd lub anulowanie przywraca edytor. Sam sukces GitHub Actions nie potwierdza działania modelu.
+
+## 02 • Wiele obiektów na zdjęciu — wysoki priorytet
+
+- [ ] **02A** Utworzyć moduł detektora. Porównać MediaPipe EfficientDet-Lite0 i SSD MobileNetV2 na tych samych obrazach. Zmierzyć rozmiar pobrania, czas pierwszej i kolejnej analizy oraz błędy dla każdej klasy. Ładować tylko potrzebny model.
+- [ ] **02B** Dodać listę wykryć z nazwą, pewnością i podświetleniem ramki. Przeliczać pozycje względem oryginalnego kadru. Tłumić powtórne ramki tej samej klasy tylko wtedy, gdy model sam ich nie usuwa.
+- [ ] **02C** Zachować osobne identyfikatory obiektów tej samej klasy. Użytkownik może zmienić wybór, odrzucić błędne wykrycie albo wskazać inny element. Nie kasować istniejących warstw po błędzie.
+
+Odbiór — na zdjęciu z dwoma rowerami można wybrać każdy niezależnie. Dla każdej klasy zapisać trafienia, pominięcia i fałszywe alarmy.
+
+## 03 • Kontur i nieruchome tło — wysoki priorytet
+
+- [ ] **03A** Wypróbować MediaPipe Interactive Image Segmenter z punktem wewnątrz obiektu. Dla automatu porównać środek ramki z kilkoma punktami na pierwszym planie. Środek roweru może wypaść w pustym miejscu.
+- [ ] **03B** Oczyścić maskę przez analizę spójnych obszarów i delikatną morfologię. Zachować otwory, cienkie gałęzie i szprychy. Dodać pędzel dodawania i odejmowania, cofanie oraz podgląd na kontrastowym tle.
+- [ ] **03C** Oddzielić tło raz przed animacją. Porównać obecną dyfuzję z wypełnianiem fragmentami sąsiedniej tekstury. Ustalić kolejność przesłaniania warstw.
+
+Odbiór — animuje się wybrany obiekt. W klatkach źródłowych poza sumą obszarów ruchu różnica pikseli wynosi zero. Sprawdzić obwódki i ślady po poprzednim położeniu przy maksymalnym wychyleniu.
+
+## 04 • Mechanika — pierwsza pełna animacja
+
+- [ ] **04A** Zegar analogowy. W ramce zegara szukać tarczy przez transformatę Hougha i dopasowanie elipsy. Wykryć odcinki wskazówek, ich wspólną oś i wyciąć je. Pominąć zegary cyfrowe. Przy braku pewności umożliwić dotknięcie osi.
+- [ ] **04B** Rower i samochód z boku. Szukać pary kół o zgodnej perspektywie. Oddzielić koła od ramy i nadwozia. Przy jeździe dobierać kąt obrotu z zależności droga / promień. Nie obracać błotników.
+- [ ] **04C** Wspólny opis części — identyfikator, maska, rodzic, oś, zakres, kolejność i klatki kluczowe. Dodać wybór akcji po klasie i geometrii. Gdy brak części, nie uruchamiać przypadkowego ruchu.
+
+Odbiór — wskazówka obraca się wokół nieruchomego środka, a tarcza pozostaje stała. Koła obracają się bez zmiany rozmiaru. Wyeksportować przykład MP4.
+
+## 05 • Rośliny i przedmioty spoza listy klas
+
+- [ ] **05A** Kwiat z przodu. Sprawdzić segmentację wododziałową z markerami i analizę promieniową konturu. Obracać pojedyncze płatki od nasady w kolejnych fazach otwierania.
+- [ ] **05B** Gałąź i liście. Na masce odseparowanej gałęzi zastosować szkieletyzację i graf rozgałęzień. Odrzucić krótkie odnogi wynikające z szumu. Liście osadzić na końcach gałązek.
+- [ ] **05C** Dla obiektu bez etykiety dodać tryb wskazania punktu, osi i jednego ruchu. Przy zbyt skomplikowanym tle użyć ręcznego obrysu.
+
+Odbiór — na próbkach kwiatu i gałęzi poruszają się wyłącznie rozdzielone elementy. Przy błędnym podziale dostępna jest korekta.
+
+## 06 • Zwierzęta i anatomia — etap badawczy
+
+- [ ] **06A** Pies i kot. Ocenić model punktów anatomicznych trenowany na AP-10K. Sprawdzić licencję wag, konwersję do ONNX, zgodność z ONNX Runtime Web i wydajność telefonu. Osobno zaplanować segmentację uszu i ogona.
+- [ ] **06B** Zacząć od prostego gestu, np. uniesienia przedniej łapy. Kinematyka prosta dla połączonych części, odwrotna dwusegmentowa lub FABRIK dla zadanej pozycji końcówki. Ograniczyć kąty i blokować łapę podczas kontaktu z podłożem. Pełny chód dopiero po tych próbach.
+- [ ] **06C** Ptak. Osobno wykrywać tułów, głowę i widoczne skrzydło. Najpierw skłon głowy. Dla lotu przygotować oddzielne rysowane fazy skrzydeł. Nie zakładać, że z jednego ujęcia da się odzyskać niewidoczne pióra.
+
+Odbiór — długości połączonych części pozostają stałe, kończyny się nie odrywają. Dla zasłoniętych stawów aplikacja prosi o korektę albo pozostawia część nieruchomą.
+
+## 07 • Automatyczny wybór akcji i testy końcowe
+
+- [ ] **07A** Zbudować tryb „Ożyw zdjęcie”. Kolejność decyzji — rozpoznanie, maska, ocena części, wybór akcji, podgląd. Przy braku pewności podświetlić fragment wymagający wskazania. Nie uruchamiać wszystkich modeli naraz.
+- [ ] **07B** Przygotować zestaw kontrolny co najmniej 36 zdjęć z prawem do użycia — po pięć dla sześciu klas i sześć trudnych scen. Dodatkowo osobne ilustracje i próby negatywne. Mierzyć trafność klas, IoU masek względem obrysów, błąd położenia osi i liczbę ręcznych korekt. Nie wyciągać z małej próby wniosków o wszystkich zdjęciach.
+- [ ] **07C** Przetestować 3, 6 i 12 sekund, pion i poziom, urządzenie mobilne, eksport, zmianę zdjęcia i anulowanie. Dla pętli porównać położenie przy t=0 i t=T oraz ciągłość ostatniego kroku. Sprawdzić działanie aktualnej wersji na Pages.
+
+Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, czasem pracy i informacją o urządzeniu. Rozróżnić funkcje gotowe, eksperymentalne i nieprzetestowane.
+
+## Dokumentacja do kolejnych etapów
+
+- [MediaPipe Object Detector](https://developers.google.com/edge/mediapipe/solutions/vision/object_detector)
+- [MediaPipe Interactive Image Segmenter](https://ai.google.dev/edge/mediapipe/solutions/vision/interactive_segmenter)
+- [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web)
+- [MMPose — zbiory punktów anatomicznych zwierząt](https://mmpose.readthedocs.io/en/latest/dataset_zoo/2d_animal_keypoint.html)
+- [FABRIK — Aristidou i Lasenby](https://www.andreasaristidou.com/publications/papers/FABRIK.pdf)
+
+## Dziennik wznowienia
+
+| Data | Kod | Wynik | Następne zadanie |
+|---|---|---|---|
+| 15.12.2026 | 5fc6e67 | Pages opublikowane. Potwierdzono ręczne połączenia i testy syntetyczne. Ładowanie realnego modelu na Pages nierozstrzygnięte. | 01A |
