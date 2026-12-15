@@ -1,8 +1,8 @@
-# Kreska Ruch 2D • Plan wykrywania i animacji obiektów
+# Kreska Ruch 2D • Studio krótkich filmów 2D na GitHub Pages
 
 Stan z 15.12.2026 • [Aplikacja](https://9batalion.github.io/Kreska-Ruch/) • [Repozytorium](https://github.com/9batalion/Kreska-Ruch)
 
-## Warunek odbioru wszystkich 24 zadań — GitHub Pages
+## Warunek odbioru wszystkich 42 zadań — GitHub Pages
 
 Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wykonuje cały proces w przeglądarce, od wczytania zdjęcia przez rozpoznanie, wycinanie i animację 2D aż do pobrania filmu. Bez instalacji, lokalnego serwera, kluczy API lub osobnej usługi obliczeniowej. Zdjęcia pozostają na urządzeniu.
 
@@ -12,15 +12,100 @@ Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wy
 
 ## Jak wznowić
 
-**Następne zadanie to porównanie masek 03A–03B i test importu 03D–03F na Pages. Potem uzupełnianie tła 03C. Jeśli dostępne są Safari na fizycznym iPhonie i WebGL 2, uzupełnij również otwarte próby 01 i 02.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
+**Zacznij od 08A, następnie 08B i 08C.** Priorytetem jest widoczna oś czasu. Następnie wykonaj etap 09 z punktami kontrolnymi i klatkami kluczowymi. Wróć do otwartych prób według tabeli poniżej. Polecenie wznowienia — „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch, sprawdź ostatni wpis i kontynuuj studio od wskazanego zadania. Przetestuj zmiany na Pages i uzupełnij dziennik”.
 
 Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
 
-## Cel i zakres
+## Studio krótkich filmów 2D • kierunek rozwoju
+
+**Pierwszy cel użytkowy** — na telefonie ustawiam samolot na początku kadru. W 2. sekundzie przeciągam go nad kwiat, w 3. sekundzie nadal ma tam być, a w 5. ląduje. Widzę, gdzie i kiedy zmienia się ruch. Przesuwam moment lądowania bez ponownego rysowania łuku. Zapisuję projekt, wracam do niego i eksportuję film bez oznaczeń edytora.
+
+**Stan wyjściowy.** Jest suwak przewijania, trasa z punktami, ustawianie osi, czasu startu i długości ruchu. Poniższe etapy 08–13 są planowane. Numery zachowują ciągłość wcześniejszego planu. O kolejności prac decyduje tabela.
+
+| Kolejność | Zakres | Co będzie można zrobić |
+|---|---|---|
+| 1. Pierwsze wydanie studia | 08A–08C, 09A–09C | Zobaczyć ścieżki warstw, ustawić klatki kluczowe i poprawić lot palcem |
+| 2. Bezpieczna praca | 10A–10C, 03A–03F | Odzyskać projekt, przenieść go między urządzeniami, dopracować maski i tło |
+| 3. Animacja | 11A–11C, 04–06 | Połączyć trasę obiektu z ruchem części i rysunkami klatka po klatce |
+| 4. Montaż | 12A–12C | Złożyć kilka ujęć, dodać napisy, dźwięk i przejścia |
+| 5. Publikacja | 13A–13C, 07 | Przygotować film do wybranego formatu, sprawdzić eksport i uprościć automat |
+
+Otwarte próby 01–02 i 03D–03F wykonać przy najbliższym dostępie do odpowiednich urządzeń. Ręczna animacja ma działać także bez pobrania modeli. Zachować szybki tryb „Ożyw zdjęcie” oraz przejście do studia z tymi samymi warstwami i ruchem.
+
+### Co zaznaczamy na ekranie
+
+| Element | Gdzie go widać | Co zmienia przeciągnięcie |
+|---|---|---|
+| Głowica odtwarzania | Pionowa kreska przez wszystkie tory | Wyświetlaną klatkę całej sceny |
+| Klatka kluczowa | Romb na torze właściwości | Moment osiągnięcia wartości, np. kąta obrotu |
+| Punkt trasy i uchwyty | Kółko na łuku i końce stycznych | Przebieg drogi, bez zmiany czasu |
+| Oś obrotu lub staw | Krzyżyk na wybranej części | Miejsce obrotu albo połączenia części |
+| Znacznik sceny | Chorągiewka nad podziałką | Położenie notatki, np. „start muzyki”, bez zmiany animacji |
+
+Wybór rozpoznawalny po kształcie, obrysie i podpisie. Dotknięcie rombu ustawia czas, zaznacza warstwę i pokazuje odpowiadający jej stan na obrazie. Wybór punktu na łuku pokazuje jego pozycję i opcję „Dodaj klatkę tutaj”. Samo zaznaczenie niczego nie zapisuje. Wszystkie prowadnice, siatki, uchwyty i podglądy są wyłącznie w edytorze.
+
+## 08 • Widoczna oś czasu — najwyższy priorytet
+
+- [ ] **08A** Wspólny zegar podglądu i eksportu. Wydzielić z 04C stałe identyfikatory warstw i relacje rodzic–dziecko. Przeliczać stan dla dowolnej całkowitej klatki bez odtwarzania od początku. Przenieść istniejące czasy względne do przedziałów klatek z końcem wyłącznym. Zmiana długości filmu domyślnie zachowuje momenty akcji. Proporcjonalne rozciąganie wymaga osobnego polecenia. Przed skróceniem wskazać ukryte końcówki.
+- [ ] **08B** Pod kadrem stale widoczna podziałka sekund i klatek, głowica, licznik, odtwarzanie, pauza, krok wstecz i w przód, przybliżanie i dopasowanie całego filmu. Osobny tor z nazwą i paskiem widoczności każdej warstwy. Na telefonie stale widoczny aktywny tor i czas, pozostałe tory w wysuwanym panelu. Kadr pozostaje widoczny podczas przewijania. Dotykowe pola trafienia co najmniej 44 × 44 piksele CSS.
+- [ ] **08C** Przesuwanie paska razem z kluczami, przycinanie początku i końca bez utraty danych, blokada, ukrywanie, izolowanie i zmiana kolejności. Rozróżnić czas obecności warstwy od czasu jej ruchu. Dodać znaczniki z nazwami, przyciąganie do klatek i znaczników z możliwością wyłączenia oraz odtwarzanie zaznaczonego odcinka.
+
+**Odbiór.** Dla 6 s przy 30 kl./s dostępne są klatki 0–179. W 2 s głowica wskazuje 60. Przewijanie w obie strony i ponowne otwarcie tej samej klatki dają identyczny układ obiektów. Na ekranie o szerokości 390 px widać równocześnie kadr, czas i aktywny tor. Sprawdzić również obrót telefonu.
+
+## 09 • Klatki kluczowe i punkty kontrolne
+
+- [ ] **09A** Rozwijane tory pozycji, postępu po trasie, obrotu, skali, krycia i kąta stawu. Dodawanie rombu przyciskiem, opcjonalne automatyczne kluczowanie z widocznym stanem, przejście do sąsiedniego klucza. Dla tej samej właściwości i klatki aktualizować jedną wartość. Przy wyłączonym zapisie rozróżnić zmianę całej warstwy i edycję wybranego klucza.
+- [ ] **09B** Na obrazie zaznaczanie, powiększenie okolicy pod palcem, dodawanie punktu na odcinku, przesuwanie, usuwanie i uchwyty Béziera. Tryby narożny i gładki. Na osi zaznaczanie wielu rombów, przesuwanie grupy, kopiowanie, wklejanie i usuwanie. Obsłużyć kolizje kluczy bez cichego nadpisania. Cofnięcie całego gestu jednym przyciskiem.
+- [ ] **09C** Ruch liniowy, zatrzymanie wartości, łagodny start i koniec oraz edytor krzywej prędkości. Oddzielić geometrię trasy od postępu mierzonego długością łuku. Umożliwić pauzę i cofanie po tej samej drodze. Przy aktywnej trasie pozycję wyznacza postęp i jawne przesunięcie lokalne. Zapobiec dwukrotnemu naliczeniu ruchu. Zachować kierunek przy zerowej prędkości.
+
+**Próba montażowa.** Samolot ma cztery klucze postępu. Kwiat i papier są nieruchome.
+
+| Czas | Klatka przy 30 kl./s | Postęp | Oczekiwany obraz |
+|---|---|---|---|
+| 0 s | 0 | 0% | Start z lewej strony |
+| 2 s | 60 | 50% | Samolot nad kwiatem |
+| 3 s | 90 | 50% | Koniec sekundowego postoju |
+| 5 s | 150 | 100% | Lądowanie i bezruch do końca filmu |
+
+Przesunąć ostatni romb do klatki 165. Lądowanie ma wypaść pół sekundy później. Kształt łuku, czas postoju i pozostałe warstwy mają zostać bez zmian. Następnie zmienić uchwyt łuku i sprawdzić, czy czasy rombów zostały zachowane. Porównać klatki podglądu z filmem.
+
+## 10 • Projekty, materiały i historia
+
+- [ ] **10A** Wersjonowany format projektu z zasobami, scenami, klatkażem, maskami, osiami, trasami, kluczami, stylem i ziarnem papieru. Rozszerzyć cofanie i ponawianie na montaż, maski i usuwanie. Grupować ruch palca w jedną operację.
+- [ ] **10B** Lokalny autozapis w IndexedDB, miniatury ostatnich projektów, odzyskanie po zamknięciu karty, komunikat o braku miejsca i trybie bez zapisu. Nie polegać wyłącznie na pamięci przeglądarki.
+- [ ] **10C** Przenośne archiwum projektu z oryginałami i opisem JSON, import z walidacją wersji, rozmiaru i zależności. Wspólna biblioteka materiałów, duplikowanie i zastępowanie źródła z zachowaniem ruchu. Pliki użytkownika pozostają lokalne.
+
+**Odbiór.** Zamknąć kartę po autozapisie, odtworzyć projekt i otworzyć archiwum w drugiej przeglądarce. Porównać położenia i maski w pięciu klatkach. Uszkodzone archiwum nie może zastąpić bieżącej pracy.
+
+## 11 • Rysowanie i animacja części
+
+- [ ] **11A** Grupowanie warstw, przypinanie do osi lub stawu, blokady obrotu, korekta długości i podgląd szkieletu. Zmiana rodzica zachowuje położenie w bieżącej klatce. Odrzucać cykle powiązań.
+- [ ] **11B** Warstwa rysunkowa z ołówkiem i gumką, pusta klatka, duplikowanie rysunku, określanie czasu ekspozycji i półprzezroczysty podgląd sąsiednich klatek. Pozwolić powtarzać krótki cykl wewnątrz dłuższego ujęcia.
+- [ ] **11C** Zapisywane akcje, np. machnięcie skrzydłami lub obrót koła. Regulacja tempa i amplitudy, zamiana wyniku automatu na edytowalne klatki kluczowe. Połączenie lokalnego cyklu z niezależnym ruchem grupy po trasie.
+
+**Odbiór.** Z trzech rysunków skrzydła utworzyć cykl i połączyć go z lotem. Zmiana czasu lądowania nie rozciąga cyklu bez polecenia. Sprawdzić punkt połączenia skrzydła z tułowiem.
+
+## 12 • Montaż ujęć i dźwięk
+
+- [ ] **12A** Widok filmu z miniaturami ujęć. Dodawanie, dzielenie, powielanie, zmiana kolejności, cięcie i przenikanie. Osobny czas filmu i ujęcia. Przy przenikaniu jasno pokazać długość nakładania. Wirtualna kamera 2D z kadrowaniem i zbliżeniem, domyślnie nieruchoma. Faktura papieru pozostaje w przestrzeni ekranu.
+- [ ] **12B** Napisy z polskimi znakami, plansze tytułowe i końcowe, bezpieczne marginesy, wybór czasu widoczności i animowane rysowanie liter. Osobna warstwa napisów z możliwością wyłączenia.
+- [ ] **12C** Lokalne ścieżki muzyki, efektów i narracji. Podgląd fali audio, cięcie, przesuwanie, wyciszenie, regulacja głośności i zanikanie. Sprawdzić miks oraz połączenie dźwięku z wideo na urządzeniu przed udostępnieniem danego formatu eksportu.
+
+**Odbiór.** Dwa ujęcia po 4 s z przenikaniem 0,5 s dają 7,5 s. Dźwięk kontaktu z podłożem ma pokrywać się z obrazem z tolerancją jednej klatki. Sprawdzić plik poza edytorem.
+
+## 13 • Eksport i wydajność studia
+
+- [ ] **13A** Kadry 16:9, 9:16, 1:1 i proporcje źródła, podgląd przycięcia, wybór 12, 24 lub 30 kl./s. Zmiana klatkażu zachowuje czas w sekundach i sygnalizuje zbieżne klucze. Najpierw testy 3–12 s, następnie 30 i 60 s w HD oraz Full HD zależnie od pamięci.
+- [ ] **13B** Eksport filmu lub zakresu, pojedynczej klatki PNG i sekwencji klatek. Przed eksportem sprawdzić dostępne kodeki i obsługę dźwięku. Podać format, szacowaną wielkość, postęp i możliwość anulowania. Nie pomijać dźwięku bez ostrzeżenia.
+- [ ] **13C** Lżejszy podgląd podczas przeciągania, pełna jakość po zatrzymaniu, pamięć podręczna masek i nieruchomego tła. Przetwarzanie w Workerze tam, gdzie dostępne. Mierzyć opóźnienie przewijania, szczyt pamięci i czas eksportu. Przy braku zasobów zaproponować niższą rozdzielczość, zachowując projekt.
+
+**Odbiór.** Na Pages sprawdzić Chrome i Safari na iPhonie. Dla każdej próby zapisać urządzenie, wersję przeglądarki, długość, rozdzielczość, liczbę warstw, kodek, wynik i ograniczenia. Porównać pierwszą, środkową i ostatnią klatkę. Potwierdzić brak prowadnic w pliku, zgodność dźwięku i możliwość powrotu do edycji po anulowaniu.
+
+## Analiza zdjęcia i automatyczna animacja
 
 Jedno zdjęcie ma dawać krótką animację rysunkową. Analizujemy oryginał, zanim zamienimy go w szkic. Wykrywamy obiekt, wycinamy jego kontur, ustalamy ruchome części i osie, dobieramy gest, a następnie rysujemy klatki na nieruchomym papierze. Bez falowania całego kadru. Gdy brakuje danych, pozostawiamy część w spoczynku i umożliwiamy korektę.
 
-**Ocena zakresu** — 7 etapów, 24 zadań. Mała wersja użytkowa obejmuje etapy 01–03 i jedną animację z 04. Pełny zakres to osobne prace nad mechaniką, roślinami i anatomią. Jeden etap może wymagać kilku sesji. To podział prac, bez gwarancji czasu ani skuteczności modeli.
+**Zakres** — 13 etapów i 42 zadania. Etapy 01–07 obejmują 24 zadania związane z analizą zdjęcia i automatyczną animacją. Etapy 08–13 dodają 18 zadań edycyjnych i montażowych. Zakres obejmuje kilka wydań.
 
 | Poziom | Co da się uzyskać | Trudność |
 |---|---|---|
@@ -151,3 +236,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 | 15.12.2026 | 218888d | Chrome na Pages, wykrywanie CPU potwierdzone na zdjęciu kontrolnym. Przerwanie i ponowienie działa. | Odbiór 01 na iPhonie oraz 02A |
 | 15.12.2026 | b5dad43 | Wykrywanie obiektów, wybór i edycja maski na Pages. Dwie wersje SSD sprawdzone w Chrome. | 03A oraz otwarte próby Safari i WebGL 2 |
 | 15.12.2026 | 97ad8f2 | Warstwy z kolejnych zdjęć i trasy 2D. Chrome na Pages potwierdził edycję trasy i eksport MP4. | Porównanie masek 03A–03B, odbiór importu 03D–03F, potem 03C |
+| 15.12.2026 | Plan studia | Dodano 08–13. Wersja aplikacji 97ad8f2 bez zmian. | 08A wspólny zegar, 08B widoczna oś czasu, 08C tory, następnie 09 |
