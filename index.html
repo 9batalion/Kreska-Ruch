@@ -35,7 +35,11 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <details open><summary>Stawy postaci</summary>
 <select id="which" aria-label="Wybór kończyny"><option value="all">Wszystkie widoczne</option><option value="0">Prawa ręka</option><option value="1">Lewa ręka</option><option value="2">Prawa noga</option><option value="3">Lewa noga</option></select>
 <div class="row"><button id="detect">Wykryj stawy</button><button id="joints">Wskaż 3 punkty</button></div>
-<button hidden id="stopPose">Przerwij analizę</button><small id="poseNote" role="status">Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.</small></details>
+<button hidden id="stopPose">Przerwij analizę</button><small id="poseNote" role="status">Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.</small>
+<details style="margin:8px 0 0;border:0;padding:0"><summary style="font-size:13px">Diagnostyka detekcji</summary>
+<small>Test pobiera przykładowe zdjęcie z MediaPipe. Zachowuje bieżący szkic.</small>
+<button id="poseTest">Test na zdjęciu osoby</button>
+<pre id="poseLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details></details>
 <div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
 <div class="row"><button id="cut">＋ Obrysuj część</button><button id="pivot">Ustaw oś</button></div>
 <div class="row" id="editor" hidden><button id="undo">Cofnij</button><button id="cancel">Anuluj</button><button id="finish" class="primary">Wytnij</button></div>
@@ -49,4 +53,4 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
 <small role="status" id="status"></small></aside></main>
 <small id="credit">Przykład na podstawie <a href="https://www.flickr.com/photos/vultilion/6056698931/">flower.jpg</a> · danielbuechele / scikit-learn · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · szkic i animacja</small><footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
-<script src="base.js"></script><script src="movie.js"></script><script src="studio.js"></script><script src="pose.js"></script></html>
+<script src="base.js?v=01a1"></script><script src="movie.js?v=01a1"></script><script src="studio.js?v=01a1"></script><script src="pose.js?v=01a1"></script></html>

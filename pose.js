@@ -5,50 +5,70 @@ const limbs=[
  ['Prawa ręka',12,14,16,20],['Lewa ręka',11,13,15,19],
  ['Prawa noga',24,26,28,32],['Lewa noga',23,25,27,31]
 ];
-const library='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const model='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-// Classic worker supports importScripts used by the WASM loader.
-function workerMain(){
- let detector;
- self.onmessage=async({data:{library,model,bitmap}})=>{
-  try{
-   if(!detector){
-    const {FilesetResolver,PoseLandmarker}=await import(library+'/vision_bundle.mjs');
-    const files=await FilesetResolver.forVisionTasks(library+'/wasm');
-    detector=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'IMAGE',numPoses:1,outputSegmentationMasks:true});
-   }
-   const result=detector.detect(bitmap);
-   try{
-    const mask=result.segmentationMasks?.[0];
-    self.postMessage({joints:result.landmarks[0]||[],alpha:mask?mask.getAsFloat32Array().slice():null,w:mask?.width,h:mask?.height});
-   }finally{result.close?.()}
-  }catch(error){self.postMessage({error:String(error)})}
-  finally{bitmap.close()}
- };
+const poseURL=new URL('pose-worker.js?v=01a1',document.currentScript.src);
+let sequence=0,idleTimer;
+function releaseWorker(){
+ clearTimeout(idleTimer);poseWorker?.terminate();poseWorker=null;
 }
-async function detectBody(){
- const ratio=Math.min(1,850/Math.max(img.width,img.height)),g=surface(Math.max(1,Math.round(img.width*ratio)),Math.max(1,Math.round(img.height*ratio)));
- g.drawImage(img,0,0,g.canvas.width,g.canvas.height);
- const bitmap=await createImageBitmap(g.canvas);
- if(!poseWorker){
-  const url=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'}));
-  try{poseWorker=new Worker(url)}finally{URL.revokeObjectURL(url)}
- }
+function detectBody(test=false){
+ const id=++sequence,ctrl=new AbortController(),cancel=$('stopPose'),note=$('poseNote'),log=$('poseLog');
+ clearTimeout(idleTimer);log.textContent='';
  return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>stop('Przekroczono czas ładowania.'),30000);
-  const cancel=$('stopPose');
-  cancel.hidden=false;cancel.disabled=false;
-  function clean(){clearTimeout(timer);cancel.hidden=true;cancel.onclick=null}
-  function stop(reason){
-   clean();poseWorker?.terminate();poseWorker=null;reject(Error(reason));
+  let done=false,step='',start=performance.now(),timer;
+  function stage(next){
+   const now=performance.now();
+   if(step)log.textContent+=step+' · '+Math.round(now-start)+' ms\n';
+   step=next;start=now;
+   if(next)note.textContent=step+'…';
   }
-  cancel.onclick=()=>stop('Przerwano analizę.');
-  poseWorker.onerror=()=>stop('Błąd modelu.');
-  poseWorker.onmessage=({data})=>{
-   if(data.error){stop('Błąd modelu.');return}
-   clean();resolve(data)
-  };
-  try{poseWorker.postMessage({library,model,bitmap},[bitmap])}catch{stop('Błąd obrazu.')}
+  function finish(err,value){
+   if(done)return;
+   done=true;clearTimeout(timer);ctrl.abort();stage('');
+   cancel.hidden=true;cancel.onclick=null;
+   if(err){
+    releaseWorker();reject(err);return;
+   }
+   poseWorker.onerror=poseWorker.onmessage=poseWorker.onmessageerror=null;
+   idleTimer=setTimeout(releaseWorker,90000);resolve(value);
+  }
+  function fail(reason){
+   if(done)return;
+   log.textContent+=String(reason).replace(/blob:[^ ]+/g,'blob').slice(0,200)+'\n';
+   finish(Error('Błąd na etapie „'+step+'”. Ponów próbę lub wskaż trzy punkty.'));
+  }
+  timer=setTimeout(()=>fail('Przekroczono 45 s'),45000);
+  cancel.hidden=false;cancel.disabled=false;
+  cancel.onclick=()=>finish(Error('Przerwano analizę.'));
+  async function run(){
+   let source=img;
+   if(test){
+    stage('Zdjęcie kontrolne');
+    const r=await fetch('https://storage.googleapis.com/mediapipe-assets/pose.jpg',{signal:ctrl.signal,credentials:'omit'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    source=await createImageBitmap(await r.blob());
+   }
+   if(done){if(test)source.close();return}
+   stage('Przygotowanie obrazu');
+   const scale=Math.min(1,850/Math.max(source.width,source.height)),g=surface(Math.max(1,Math.round(source.width*scale)),Math.max(1,Math.round(source.height*scale)));
+   g.drawImage(source,0,0,g.canvas.width,g.canvas.height);
+   if(test)source.close();
+   const bitmap=await createImageBitmap(g.canvas);
+   if(done){bitmap.close();return}
+   try{
+    stage(poseWorker?'Wznowienie':'Start wątku');
+    poseWorker??=new Worker(poseURL);
+    poseWorker.onerror=e=>fail(e.message||'Nie można uruchomić wątku');
+    poseWorker.onmessageerror=()=>fail('Nie można odczytać wyniku');
+    poseWorker.onmessage=({data})=>{
+     if(done||data.id!==id)return;
+     if(data.stage)stage(data.stage);
+     else if(data.error)fail(data.error);
+     else if(data.result)finish(null,data.result);
+    };
+    poseWorker.postMessage({id,bitmap},[bitmap]);
+   }catch(e){bitmap.close();throw e}
+  }
+  run().catch(fail);
  });
 }
 function visible(p){return p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&(p.visibility??1)>=.6}
@@ -112,13 +132,22 @@ function manualRig(){
  makeRig({joints},String(id));
 }
 $('joints').onclick=()=>startEdit('joints');
-$('detect').onclick=async()=>{
- pause();lock(true);$('poseNote').textContent='Wczytuję model i analizuję sylwetkę…';
+async function analyzePose(test){
+ if(busy||edit)return;
+ const resume=!!raf;pause();lock(true);
+ const note=$('poseNote');
  try{
-  if(!poseData)poseData=await detectBody();
-  makeRig(poseData,$('which').value);
-  $('poseNote').textContent='Wykryte kończyny: '+parts.length/2+'. Sprawdź ruch na podglądzie.';
- }catch(err){
-  $('poseNote').textContent=poseData?err.message:(err.message==='Przerwano analizę.'?err.message:'Model niedostępny. Sprawdź internet lub wskaż trzy stawy ręcznie.');
- }finally{lock(false)}
-};
+  const data=await detectBody(test);
+  if(test){
+   note.textContent='Test bez zmian w projekcie. Punkty: '+data.joints.length+', widoczne kończyny: '+chains(data).length+', maska: '+(data.alpha?'tak':'nie')+'.';
+   return;
+  }
+  poseData=data;
+  if(!data.joints.length){note.textContent='Nie wykryto osoby. Warstwy pozostały bez zmian.';return}
+  makeRig(data,$('which').value);
+  note.textContent='Wykryte kończyny: '+parts.length/2+'. Sprawdź ruch na podglądzie.';
+ }catch(e){note.textContent=e.message}
+ finally{lock(false);if(resume&&!raf)play()}
+}
+$('detect').onclick=()=>analyzePose(false);
+$('poseTest').onclick=()=>analyzePose(true);
