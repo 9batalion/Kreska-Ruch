@@ -12,7 +12,7 @@ Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wy
 
 ## Jak wznowić
 
-**Najbliższy krok to weryfikacja 01A–01C w Safari na iPhonie. Jeśli urządzenie jest niedostępne, pozostaw odbiór otwarty i przejdź do 02A.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
+**Następne zadanie to 03A. Jeśli dostępne są Safari na fizycznym iPhonie i WebGL 2, uzupełnij również otwarte próby 01 i 02.** Po przerwie wystarczy polecenie „Otwórz PLAN_KRESKA_2D.md w 9batalion/Kreska-Ruch i wykonaj pierwszy niedokończony etap. Przetestuj go na Pages i uzupełnij dziennik”.
 
 Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończone pozycje, zapisz wyniki, ograniczenia i następny krok. Nie zmieniaj oryginalnego projektu Kreska. Plik jest publiczny, więc prywatne zdjęcia i dane testowe pozostają poza repozytorium.
 
@@ -60,6 +60,22 @@ Wdrożenie 218888d, publiczne GitHub Pages w Chrome bez WebGL 2. Poniższe wynik
 - [ ] **02C** Zachować osobne identyfikatory obiektów tej samej klasy. Użytkownik może zmienić wybór, odrzucić błędne wykrycie albo wskazać inny element. Nie kasować istniejących warstw po błędzie.
 
 Odbiór — na zdjęciu z dwoma rowerami można wybrać każdy niezależnie. Dla każdej klasy zapisać trafienia, pominięcia i fałszywe alarmy.
+
+### Wyniki 02A–02C i początek 03B • 15.12.2026
+
+Wdrożenia 8db4d51 i b5dad43 na Pages, Chrome bez WebGL 2. Pola odbioru są otwarte do testów Safari i dalszych pomiarów. Detektor startuje na żądanie. Domyślna wersja Lite przetworzyła pojedyncze zdjęcie szybciej i pobrała mniejszy model.
+
+| Model CPU | Rozmiar plików modelu | Uruchomienie | Analiza | Pies | Rower | Samochód |
+|---|---:|---:|---:|---:|---:|---:|
+| SSD MobileNet V2 Lite | 18,6 MB | 3810 ms | 3082 ms | 89% | 97% | 84% |
+| SSD MobileNet V2 | 67,8 MB | 7330 ms | 5390 ms | 89% | 98% | 72% |
+
+Wyniki klas to wskazania modeli dla jednej [fotografii kontrolnej Darknet](https://github.com/pjreddie/darknet/blob/master/data/dog.jpg). Rozmiar obejmuje pliki modelu z Google Storage, również te dostępne w pamięci podręcznej. Nie oznacza całkowitego transferu strony.
+
+- W podwójnym kadrze z dwiema kopiami zdjęcia model Lite wykrył oba rowery (92% i 96%) oraz jednego psa. Pominął drugiego psa i oba samochody. Pełny model wykrył oba rowery (95% i 90%), jednego psa i jeden samochód. Powtórne analizy tego zmienionego kadru zajęły 2912 i 5672 ms. Dla kwiatu model Lite nie zwrócił żadnej klasy.
+- Sprawdzono na Pages wybór obu rowerów, odrzucenie jednego z nich, zachowanie listy przy braku WebGL 2, ręczną ramkę na kwiecie, pędzel, cofanie i dodanie warstwy. Lokalnie na symulowanych wykryciach sprawdzono łączenie dwóch masek z obrysem, aktualizowanie bez duplikatów, błędy pobierania, anulowanie i eksport MP4.
+- **Otwarte** — właściwe porównanie EfficientDet-Lite0 na WebGL 2, urządzenie mobilne Safari, zdjęcie dwóch różnych rowerów oraz więcej klas na niezależnych scenach. Podwójny kadr testuje identyfikatory, bez oceny ogólnej skuteczności detektora.
+- **03A i 03B** — objects.js ma wstępną maskę opartą na histogramie otoczenia ramki, pędzel, gumkę i cofanie. Złożone tło może dawać dziury. Zachować ręczną korektę przy wdrażaniu segmentacji i filtracji spójnych obszarów. Dla obiektów o podobnych barwach zasadne jest porównanie z maską uzyskaną po wskazaniu punktu.
 
 ## 03 • Kontur i nieruchome tło — wysoki priorytet
 
@@ -115,3 +131,4 @@ Odbiór — raport osobno dla każdej klasy z przykładem udanym i błędnym, cz
 |---|---|---|---|
 | 15.12.2026 | 5fc6e67 | Pages opublikowane. Potwierdzono ręczne połączenia i testy syntetyczne. Ładowanie realnego modelu na Pages nierozstrzygnięte. | 01A |
 | 15.12.2026 | 218888d | Chrome na Pages, wykrywanie CPU potwierdzone na zdjęciu kontrolnym. Przerwanie i ponowienie działa. | Odbiór 01 na iPhonie oraz 02A |
+| 15.12.2026 | b5dad43 | Wykrywanie obiektów, wybór i edycja maski na Pages. Dwie wersje SSD sprawdzone w Chrome. | 03A oraz otwarte próby Safari i WebGL 2 |

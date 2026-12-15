@@ -33,3 +33,15 @@ Po wczytaniu zdjęcia wybierz **Wykryj stawy**. Na urządzeniach z WebGL 2 aplik
 ### Diagnostyka na GitHub Pages
 
 W sekcji **Stawy postaci → Diagnostyka detekcji** wybierz **Test na zdjęciu osoby**. Aplikacja pobiera [fotografię kontrolną MediaPipe](https://storage.googleapis.com/mediapipe-assets/pose.jpg) i pokazuje wynik oraz czas poszczególnych etapów bez zmiany szkicu. Operacja ma limit 45 sekund. Po 90 sekundach bezczynności aplikacja zwalnia wątek z modelem. Po wybraniu innego zdjęcia lub ponowieniu próby warstwy zmienią się dopiero po poprawnym rozpoznaniu i wycięciu kończyny lub po wczytaniu nowego obrazu.
+
+## Wiele obiektów na jednym zdjęciu
+
+Wybierz **Obiekty na zdjęciu → Wykryj obiekty**. Domyślna wersja SSD MobileNet V2 Lite działa na procesorze w osobnym wątku przeglądarki. Panel **Model i próby kontrolne** pozwala przełączyć się na pełną wersję lub eksperymentalny EfficientDet-Lite0 z WebGL 2. Modele są pobierane dopiero na żądanie z jsDelivr i Google Storage. W danej chwili działa jeden detektor. Po 90 sekundach bezczynności wątek jest zwalniany.
+
+1. Wybierz na miniaturze ramkę lub pozycję z listy. Numer rozróżnia obiekty tej samej klasy. Procent to wynik modelu dla klasy, bez oceny dokładności konturu.
+2. Jeśli zabrakło obiektu, wybierz **Wskaż obszar** i przeciągnij po miniaturze. **Odrzuć** usuwa propozycję z listy. Gotowe warstwy pozostają w projekcie.
+3. Niebieskie pole pokazuje maskę oszacowaną z kolorów na zewnątrz ramki. Pędzel rozszerza maskę, gumka ją zmniejsza. Wybierz **Cofnij**, aby odwrócić ostatni ruch. Dla przedmiotów podobnych do tła może być potrzebny obrys ręczny.
+4. **Dodaj warstwę** zatwierdza wycinek. Pierwszy wybór zastąpi domyślne wycięcie. Kolejne obiekty otrzymają oddzielne warstwy, maksymalnie sześć. Ponowne zatwierdzenie tego samego wyboru aktualizuje maskę i zachowuje oś oraz ruch. Obiekty nie łączą się z aktywnym szkieletem postaci.
+5. Ustaw oś, zakres i ruch w panelu warstwy. Detektor rozpoznaje cały obiekt. Rozdzielanie na części i dobór gestów pozostają osobnymi zadaniami.
+
+Próby kontrolne wczytują [fotografię Darknet](https://github.com/pjreddie/darknet/blob/master/data/dog.jpg) tylko do podglądu detekcji. Podwójny kadr służy do sprawdzania wyboru dwóch wystąpień tej samej klasy. Miniatura, ramki i etykiety są poza płótnem filmu.
