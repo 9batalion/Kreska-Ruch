@@ -23,16 +23,47 @@ select{display:block;width:100%;margin-top:7px;padding:10px 4px;background:#fff9
 aside>.primary{display:block;width:100%;margin-top:22px}
 [hidden]{display:none!important}footer{border-top:1px solid var(--line);padding:16px 0}#status{display:block;margin-top:9px}
 @media(max-width:850px){main{grid-template-columns:1fr;margin:14px 0;gap:15px}figure{height:min(45vh,68vw);padding:2%}header{height:70px}strong{font-size:26px}header .primary{padding:10px}nav{margin:8px 0}div.modes{grid-template-columns:repeat(4,1fr);gap:4px}div.modes button{padding:11px 1px;font-size:13px}h2{font-size:22px;margin-bottom:10px}p{margin:8px 0;min-height:0}}
-aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;padding:10px 6px}#layers{margin:0;min-width:0}input[type=checkbox]{width:auto;margin:2px 6px 2px 0}#tip{color:var(--blue)}#credit a{font:inherit;border:none;text-decoration:underline;padding:0}canvas{touch-action:none}header{height:74px}main{margin:18px 0}details{margin:0 0 15px;border-bottom:1px solid var(--line);padding-bottom:10px}summary{cursor:pointer;font-weight:600}details button{margin:8px 0;padding:9px 5px;flex:auto}#detect{color:var(--blue)}#poseNote{display:block}#action:disabled{opacity:1;color:inherit}#objectsPanel details{margin:8px 0 0;padding:0;border:0;font-size:13px}#objectsPanel small{display:block;overflow-wrap:anywhere}#objectsPanel a{font:inherit;text-decoration:underline;padding:0;border:none}#objectsPanel .row{gap:6px}#objectsPanel button{padding:10px 6px;font-size:13px}#recognize,#addObject{color:var(--blue)}#boxes{display:block;width:100%;height:auto;margin:10px auto;box-shadow:none;background:white}#objLog{margin:6px 0}#objectsPanel select{width:100%;margin-bottom:6px}aside{min-width:0}#objectsPanel #brushTools button{font-size:12px;padding:8px 3px}#brushTools{gap:3px}#diameter{margin:0}#brushSize{margin:6px 0}#objStatus{margin-bottom:5px}</style>
+aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;padding:10px 6px}#layers{margin:0;min-width:0}input[type=checkbox]{width:auto;margin:2px 6px 2px 0}#tip{color:var(--blue)}#credit a{font:inherit;border:none;text-decoration:underline;padding:0}canvas{touch-action:none}header{height:74px}main{margin:18px 0}details{margin:0 0 15px;border-bottom:1px solid var(--line);padding-bottom:10px}summary{cursor:pointer;font-weight:600}details button{margin:8px 0;padding:9px 5px;flex:auto}#detect{color:var(--blue)}#poseNote{display:block}#action:disabled{opacity:1;color:inherit}#objectsPanel details{margin:8px 0 0;padding:0;border:0;font-size:13px}#objectsPanel small{display:block;overflow-wrap:anywhere}#objectsPanel a{font:inherit;text-decoration:underline;padding:0;border:none}#objectsPanel .row{gap:6px}#objectsPanel button{padding:10px 6px;font-size:13px}#recognize,#addObject{color:var(--blue)}#boxes{display:block;width:100%;height:auto;margin:10px auto;box-shadow:none;background:white}#objLog{margin:6px 0}#objectsPanel select{width:100%;margin-bottom:6px}aside{min-width:0}#objectsPanel #brushTools button{font-size:12px;padding:8px 3px}#brushTools{gap:3px}#diameter{margin:0}#brushSize{margin:6px 0}#objStatus{margin-bottom:5px}
+#motion .row,#imports{display:flex;gap:6px;margin:6px 0}
+#motion button,#imports button,#pinTools button,#drawing button{flex:1;padding:10px 6px;font-size:13px}
+#route,#importBtn,#applyPath{background:var(--blue);color:white}
+#motion details{margin-top:10px}#motion summary{font-size:14px}
+#drawing{margin:8px 0}#drawHint{display:block;color:var(--blue);margin:5px 0}
+#importNote{display:block;margin:6px 0;color:var(--blue)}
+#objectsPanel #brushTools{display:grid;grid-template-columns:repeat(3,1fr)}
+#objectsPanel #brushTools button{margin:1px 0}
+#how{font-size:12px;color:#686a65}
+@media(min-width:851px){section{align-self:start;position:sticky;top:8px}}
+</style>
 <header><strong>Kreska <em>Ruch</em></strong><button class="primary" id="open">＋ Wczytaj zdjęcie</button><input hidden type="file" id="file" accept="image/*"></header>
 <main><section>
 <figure><canvas id="c" aria-label="Podgląd szkicu. Edytuj obrys lub punkt obrotu."></canvas></figure>
+<div id="drawing" hidden><small id="drawHint"></small>
+<div class="row"><button id="stepBack">Cofnij</button><button id="redraw">Od nowa</button><button id="dropPath">Anuluj</button><button id="applyPath">Gotowe</button></div></div>
 <nav><button id="play" aria-label="Pauza">Ⅱ</button><span id="time">0.0</span><input aria-label="Pozycja filmu" id="seek" type="range" min="0" max="6000" value="0"><span id="end">6s</span></nav>
 <div class="row"><small id="info"></small><button id="reset">Automatyczne wycięcie</button></div>
 <p id="tip"></p>
 </section>
 <aside><h2>Animacja 2D</h2>
-<details open id="objectsPanel"><summary>Obiekty na zdjęciu</summary>
+<div class="row" id="imports"><button id="importBtn">＋ Dodaj ze zdjęcia</button><button id="airplane">Samolot z papieru</button></div>
+<input type="file" id="extra" accept="image/*" hidden><small id="importNote"></small><div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
+<div id="motion">
+<div class="row"><button id="place">Przesuń</button><button id="route">Rysuj trasę</button></div>
+<details id="settings"><summary>Położenie i trasa</summary>
+<label>Wielkość <output></output><input id="zoom" type="range" min="10" max="300" value="100"></label>
+<label>Obrót <output></output><input id="angle" type="range" min="-180" max="180" value="0"></label>
+<div class="row"><button id="behind">Do tyłu</button><button id="front">Do przodu</button></div>
+<label>Przypnij do<select id="follow"></select></label>
+<div id="routeOptions" hidden>
+<label>Po dotarciu do celu<select id="ending"><option value="hold">Zatrzymaj</option><option value="back">Wróć po trasie</option><option value="loop">Zamknij pętlę</option></select></label>
+<label>Start <output></output><input id="startMotion" type="range" step="0.1" min="0"></label>
+<label>Czas ruchu <output></output><input id="travel" type="range" step="0.1" min="0.1"></label>
+<label><input id="smooth" type="checkbox"> Łagodny start i koniec</label>
+<label><input id="orient" type="checkbox"> Obracaj zgodnie z kierunkiem</label>
+<button id="clearRoute">Usuń trasę</button>
+</div></details></div>
+<details id="objectsPanel"><summary id="objectTitle">Obiekty na zdjęciu</summary>
+<button id="closeExtra" hidden>Anuluj import</button>
 <div class="row"><button id="recognize">Wykryj obiekty</button><button id="manualBox">Wskaż obszar</button></div>
 <button hidden id="abortObject">Przerwij wykrywanie</button>
 <small id="objStatus" role="status">Rozpoznawanie działa na urządzeniu. Pierwsze użycie pobiera model.</small>
@@ -40,7 +71,7 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <canvas id="boxes" aria-label="Wybór obiektu na oryginalnym zdjęciu"></canvas>
 <select id="matches" aria-label="Rozpoznane obiekty"></select>
 <div id="brushPanel">
-<div class="row" id="brushTools"><button data-brush="pick" aria-pressed="true">Wybór</button><button data-brush="paint" aria-pressed="false">Pędzel +</button><button data-brush="erase" aria-pressed="false">Gumka</button><button id="undoStroke">Cofnij</button></div>
+<div class="row" id="brushTools"><button data-brush="pick" aria-pressed="true">Wybór</button><button data-brush="paint" aria-pressed="false">Pędzel +</button><button data-brush="erase" aria-pressed="false">Gumka</button><button data-brush="lasso">Obrys</button><button data-brush="seed">Punkt</button><button id="undoStroke">Cofnij</button></div>
 <label id="diameter" hidden>Rozmiar pędzla<input id="brushSize" type="range" min="1" max="14" value="4"></label></div>
 <div class="row"><button id="addObject">Dodaj warstwę</button><button id="reject">Odrzuć</button></div>
 <small id="maskNote"></small></div>
@@ -57,7 +88,6 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <small>Test pobiera przykładowe zdjęcie z MediaPipe. Zachowuje bieżący szkic.</small>
 <button id="poseTest">Test na zdjęciu osoby</button>
 <pre id="poseLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details></details>
-<div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
 <div class="row"><button id="cut">＋ Obrysuj część</button><button id="pivot">Ustaw oś</button></div>
 <div class="row" id="editor" hidden><button id="undo">Cofnij</button><button id="cancel">Anuluj</button><button id="finish" class="primary">Wytnij</button></div>
 <label>Ruch warstwy<select id="action"><option value="joint" hidden>Staw połączony</option><option value="tilt">Obrót na zawiasie</option><option value="jump">Podskok</option><option value="fly">Lot po łuku</option><option value="spin">Pełny obrót</option><option value="still">Bez ruchu</option></select></label>
@@ -70,4 +100,4 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <button class="primary" id="save">Eksportuj film ↓</button><a hidden class="primary" id="link">Pobierz</a>
 <small role="status" id="status"></small></aside></main>
 <small id="credit">Przykład na podstawie <a href="https://www.flickr.com/photos/vultilion/6056698931/">flower.jpg</a> · danielbuechele / scikit-learn · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · szkic i animacja</small><footer><span>Zdjęcia pozostają na Twoim urządzeniu.</span><button id="demo">Przykład</button></footer>
-<script src="base.js?v=01a3"></script><script src="movie.js?v=01a3"></script><script src="studio.js?v=02b1"></script><script src="pose.js?v=02b1"></script><script src="objects.js?v=02b1"></script></html>
+<script src="base.js?v=01a3"></script><script src="movie.js?v=01a3"></script><script src="motion.js?v=03a1"></script><script src="studio.js?v=03a1"></script><script src="pose.js?v=03a1"></script><script src="objects.js?v=03a1"></script></html>

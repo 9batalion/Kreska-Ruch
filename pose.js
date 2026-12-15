@@ -118,7 +118,7 @@ function makeRig(data,chosen){
  }
  if(unique.some(b=>!b.buf.data.some(v=>v>100)))throw Error('Nie udało się wydzielić części. Wskaż stawy ręcznie.');
  for(const b of unique)b.g.putImageData(b.buf,0,0);
- parts=layers;active=0;edit='';at=0;rebuild();play();
+ parts=layers.concat(parts.filter(p=>p.art));active=0;edit='';at=0;rebuild();play();
 }
 function jointPose(p,t){
  const value=q=>q.power*.007*Math.sin(tau*t+q.phase+(q.parent===null?0:-.48));
@@ -147,7 +147,7 @@ async function analyzePose(test){
   poseData=data;
   if(!data.joints.length){note.textContent='Nie wykryto osoby. Warstwy pozostały bez zmian.';return}
   makeRig(data,$('which').value);
-  note.textContent='Wykryte kończyny: '+parts.length/2+'. Sprawdź ruch na podglądzie.';
+  note.textContent='Wykryte kończyny: '+parts.filter(p=>p.action==='joint').length/2+'. Sprawdź ruch na podglądzie.';
  }catch(e){note.textContent=e.message}
  finally{lock(false);if(resume&&!raf)play()}
 }

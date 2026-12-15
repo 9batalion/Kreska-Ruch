@@ -16,34 +16,7 @@ function prepare(){
  H=c.height=2*Math.max(1,Math.round(img.height*scale/2));
  ctx.fillStyle='white';ctx.fillRect(0,0,W,H);ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,W,H);
  frame=ctx.getImageData(0,0,W,H);
- const n=W*H,s=W+1,L=new Float32Array(n),sum=new Float64Array(s*(H+1));
- ink=new Float32Array(n);paper=new Float32Array(n);
-
- let seed=7831;const rand=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296;
- for(let y=0,i=0;y<H;y++){
-  let row=0;
-  for(let x=0;x<W;x++,i++){
-   const k=i*4,a=frame.data;
-   row+=L[i]=.26*a[k]+.64*a[k+1]+.1*a[k+2];
-   sum[(y+1)*s+x+1]=sum[y*s+x+1]+row;
-  }
- }
- function mean(x,y,r){
-  const l=Math.max(0,x-r),t=Math.max(0,y-r),b=Math.min(H,y+r+1),q=Math.min(W,x+r+1);
-  return (sum[b*s+q]-sum[b*s+l]-sum[t*s+q]+sum[t*s+l])/((q-l)*(b-t));
- }
- const u=Math.max(W,H)/1280;
- for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
-  const v=L[i],near=mean(x,y,Math.round(4*u)),far=mean(x,y,Math.round(35*u));
-  const edge=Math.max(0,(mean(x,y,1)-v)/(near+45));
-  const tone=clamp(.38*(229-v)/210+.53*(far-v)/(far+52)+.28*(near-v)/(near+35));
-  const wobble=.55*Math.sin(x*.076+y*.03)+rand()*.84;
-  const h1=clamp(1.6*Math.sin((x+y*.69)*1.46/u+wobble));
-  const h2=clamp(1.8*Math.sin((x*.61-y)*1.22/u+wobble));
-  const border=clamp(5*Math.min(x/W,1-x/W,y/H,1-y/H)+.055*wobble);
-  ink[i]=(.18+.82*border*border*(3-2*border))*Math.min(1.4,edge*2.35+tone*(.46+.76*h1+.52*h2*clamp(tone*3-.6)+rand()*.39));
-  paper[i]=(rand()+rand()-1)*21+2*Math.sin(y*.78+Math.sin(x*.06))+3*((x/W-.5)**2+(y/H-.5)**2);
- }
+ ({ink,paper}=graphite(frame,W,H));
  if(!retainEmpty&&!parts.length)autoCut();
  paint();
 }
@@ -80,7 +53,7 @@ function autoCut(){
   for(const j of group)rank+=Math.exp(-8*((j%w/w-.5)**2+((j/w|0)/h-.5)**2));
   if(rank>score){score=rank;best=group}
  }
- parts=[];active=0;
+ parts=parts.filter(p=>p.art);active=0;
  if(best.length<n*.015||best.length>n*.78)return;
  mask.fill(0);for(const j of best)mask[j]=1;
  for(let i=0;i<n;i++)if((i<w||i>=n-w||i%w===0||i%w===w-1)&&!mask[i])fill(i,0,2);
@@ -91,7 +64,7 @@ function autoCut(){
   x0=Math.min(x0,i%w);x1=Math.max(x1,i%w);y0=Math.min(y0,i/w|0);y1=Math.max(y1,i/w|0);
  }
  g.putImageData(rgba,0,0);
- parts.push({mask:g.canvas,automatic:true,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:'tilt',power:32});
+ parts.unshift({mask:g.canvas,automatic:true,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:'tilt',power:32});
 }
 function paint(){
  const pressure=+$('lead').value*3.48+56,grain=+$('grain').value*.021;
@@ -109,6 +82,7 @@ function paint(){
 function rebuild(){
  const all=surface();
  for(const p of parts){
+  if(p.art){shadeArt(p);continue}
   const g=surface();
   if(p.mask)g.drawImage(p.mask,0,0,W,H);
   else{g.beginPath();for(const [x,y] of p.path)g.lineTo(x*W,y*H);g.closePath();g.fill()}
@@ -117,7 +91,7 @@ function rebuild(){
   p.sprite=g.canvas;
  }
  background=surface();background.drawImage(original.canvas,0,0);
- if(parts.length){
+ if(parts.some(p=>!p.art)){
   // Diffuse graphite tone from the outside of the hole at a reduced resolution.
   const s=Math.min(1,300/Math.max(W,H)),w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s)),g=surface(w,h);
   g.drawImage(all.canvas,0,0,w,h);const m=g.getImageData(0,0,w,h).data;
@@ -160,9 +134,10 @@ function sync(){
  $('finish').textContent=edit==='joints'?'Połącz':'Wytnij';
  if(!p)for(const id of ['layers','pivot','remove','power','action'])$(id).disabled=true;
  if(!p&&!$('butterfly').checked)$('save').disabled=true;
- if(parts.length>=6&&!parts[0].automatic&&parts[0].action!=='joint')$('cut').disabled=true;
+ if(parts.filter(p=>!p.art).length>=6&&!parts[0].automatic&&parts[0].action!=='joint')$('cut').disabled=true;
+ syncMotion(p);
 }
-function poseAt(p,t,i){
+function localPose(p,t,i){
    if(p.action==='joint')return jointPose(p,t);
    const m=Math.min(W,H),phase=tau*t,a=p.power/100,beat=Math.sin(phase+i*.65);
    let dx=0,dy=0,angle=0;
@@ -227,17 +202,15 @@ function draw(ms){
  if(!background)return;
  at=ms;
  const t=(ms%duration)/duration;
- ctx.drawImage(edit?original.canvas:background.canvas,0,0);
- if(!edit){
-  parts.forEach((p,i)=>{
-   const {dx,dy,angle}=poseAt(p,t,i);
-   ctx.save();ctx.translate(W*p.x+dx,H*p.y+dy);ctx.rotate(angle);
-   ctx.drawImage(p.sprite,-W*p.x,-H*p.y);ctx.restore();
-  });
+ const designing=motionEdit();
+ ctx.drawImage(edit&&!designing?original.canvas:background.canvas,0,0);
+ if(!edit||designing){
+  drawLayers(t,ms);
   if($('butterfly').checked)butterfly(t);
  }
  ctx.globalCompositeOperation='multiply';ctx.drawImage(texture.canvas,0,0);ctx.globalCompositeOperation='source-over';
- if(edit){
+ if(designing)drawGuide();
+ else if(edit){
   ctx.save();ctx.fillStyle='#2851ff42';ctx.strokeStyle='#224cf0';ctx.lineWidth=W/360;
   if(edit==='cut'||edit==='joints'){
    ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x*W,y*H);if(edit==='cut')ctx.fill();ctx.stroke();
@@ -270,7 +243,7 @@ $('power').oninput=e=>{parts[active].power=+e.target.value;refresh()};
 $('butterfly').onchange=refresh;
 $('remove').onclick=()=>{if(parts[active].action==='joint'){
   const i=active-active%2;parts.splice(i,2);
-  parts.forEach((p,j)=>{if(j%2)p.parent=j-1});
+  parts.forEach((p,j)=>{if(p.action==='joint'&&j%2)p.parent=j-1});
   active=0;
  }else{parts.splice(active,1);active=Math.max(0,active-1)}
  rebuild()};
@@ -279,7 +252,7 @@ function startEdit(type){
  pause();points=[];edit=type;sync();draw(0);c.scrollIntoView({block:'nearest'});
 }
 $('cut').onclick=()=>startEdit('cut');
-$('pivot').onclick=()=>startEdit('pivot');
+$('pivot').onclick=()=>parts[active]?.art?beginMotion('pin'):startEdit('pivot');
 $('cancel').onclick=()=>{edit='';sync();play()};
 $('undo').onclick=()=>{points.pop();draw(0)};
 $('finish').onclick=()=>{
@@ -292,7 +265,7 @@ $('finish').onclick=()=>{
  const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
  const area=points.reduce((s,[x,y],i)=>{const [u,v]=points[(i+1)%points.length];return s+x*v-u*y},0);
  if(points.length<3||Math.abs(area)<.0001){$('tip').textContent='Zaznacz co najmniej trzy punkty wokół elementu.';return}
- if(parts[0]?.automatic||parts[0]?.action==='joint')parts=[];
+ if(parts[0]?.automatic||parts[0]?.action==='joint')parts=parts.filter(p=>p.art);
  active=parts.length;parts.push({name:'Część '+[1,2,3,4,5,6].find(n=>!parts.some(p=>p.name==='Część '+n)),path:points,x,y,cx:x,cy:y,action:'tilt',power:48});
  edit='';rebuild();play();
 };
@@ -304,10 +277,11 @@ function mark(e){
  if(last&&Math.hypot((last[0]-x)*r.width,(last[1]-y)*r.height)<3)return;
  points.push([x,y]);draw(0);
 }
-c.onpointerdown=e=>{if(!edit||busy)return;drag=true;c.setPointerCapture(e.pointerId);mark(e)};
+c.onpointerdown=e=>{if(!edit||busy||motionEdit())return;drag=true;c.setPointerCapture(e.pointerId);mark(e)};
 c.onpointermove=e=>{if(drag&&edit==='cut')mark(e)};
 c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=false;
 function load(source,demo=false){
+ $('importNote').textContent='';
  window.dispatchEvent(new Event('kreska-load'));
  poseData=null;$('poseNote').textContent='Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.';img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
  prepare();play();
@@ -337,3 +311,35 @@ $('save').onclick=async()=>{
  }catch(err){console.error(err);statusEl.textContent='Eksport przerwany. Spróbuj w Chrome lub Safari i pozostaw kartę aktywną.'}
  finally{lock(false);draw(pos);if(running)play()}
 };
+
+function graphite(frame,W,H,isolated=false){
+ const n=W*H,s=W+1,L=new Float32Array(n),sum=new Float64Array(s*(H+1));
+ const ink=new Float32Array(n),paper=new Float32Array(n);
+
+ let seed=7831;const rand=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296;
+ for(let y=0,i=0;y<H;y++){
+  let row=0;
+  for(let x=0;x<W;x++,i++){
+   const k=i*4,a=frame.data;
+   row+=L[i]=.26*a[k]+.64*a[k+1]+.1*a[k+2];
+   sum[(y+1)*s+x+1]=sum[y*s+x+1]+row;
+  }
+ }
+ function mean(x,y,r){
+  const l=Math.max(0,x-r),t=Math.max(0,y-r),b=Math.min(H,y+r+1),q=Math.min(W,x+r+1);
+  return (sum[b*s+q]-sum[b*s+l]-sum[t*s+q]+sum[t*s+l])/((q-l)*(b-t));
+ }
+ const u=Math.max(W,H)/1280;
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
+  const v=L[i],near=mean(x,y,Math.round(4*u)),far=mean(x,y,Math.round(35*u));
+  const edge=Math.max(0,(mean(x,y,1)-v)/(near+45));
+  const tone=clamp(.38*(229-v)/210+.53*(far-v)/(far+52)+.28*(near-v)/(near+35));
+  const wobble=.55*Math.sin(x*.076+y*.03)+rand()*.84;
+  const h1=clamp(1.6*Math.sin((x+y*.69)*1.46/u+wobble));
+  const h2=clamp(1.8*Math.sin((x*.61-y)*1.22/u+wobble));
+  const border=isolated?1:clamp(5*Math.min(x/W,1-x/W,y/H,1-y/H)+.055*wobble);
+  ink[i]=(.18+.82*border*border*(3-2*border))*Math.min(1.4,edge*2.35+tone*(.46+.76*h1+.52*h2*clamp(tone*3-.6)+rand()*.39));
+  paper[i]=(rand()+rand()-1)*21+2*Math.sin(y*.78+Math.sin(x*.06))+3*((x/W-.5)**2+(y/H-.5)**2);
+ }
+ return {ink,paper};
+}
