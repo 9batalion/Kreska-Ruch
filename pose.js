@@ -133,6 +133,7 @@ function manualRig(){
 }
 $('joints').onclick=()=>startEdit('joints');
 async function analyzePose(test){
+ window.dispatchEvent(new Event('kreska-pose'));
  if(busy||edit)return;
  const resume=!!raf;pause();lock(true);
  const note=$('poseNote');

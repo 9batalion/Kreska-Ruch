@@ -91,7 +91,7 @@ function autoCut(){
   x0=Math.min(x0,i%w);x1=Math.max(x1,i%w);y0=Math.min(y0,i/w|0);y1=Math.max(y1,i/w|0);
  }
  g.putImageData(rgba,0,0);
- parts.push({mask:g.canvas,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:'tilt',power:32});
+ parts.push({mask:g.canvas,automatic:true,name:'Obiekt',x:(x0+x1)/2/w,y:y1/h,cx:(x0+x1)/2/w,cy:(y0+y1)/2/h,action:'tilt',power:32});
 }
 function paint(){
  const pressure=+$('lead').value*3.48+56,grain=+$('grain').value*.021;
@@ -148,7 +148,7 @@ function sync(){
  $('power').previousElementSibling.value=(p?.power??0)+'%';
  $('amount').hidden=['still','spin'].includes($('action').value);
  $('info').textContent=W+' × '+H+'  ·  Warstwy: '+parts.length;
- $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.action==='joint'?'Wybierz część i ustaw zakres. Usunięcie obejmuje całą kończynę.':p.mask?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
+ $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.action==='joint'?'Wybierz część i ustaw zakres. Usunięcie obejmuje całą kończynę.':p.automatic?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
  $('editor').hidden=!edit;$('finish').hidden=$('undo').hidden=edit!=='cut';
  document.querySelectorAll('button,input,select').forEach(el=>el.disabled=busy||!!edit&&!['undo','finish','cancel'].includes(el.id));
  if(p?.action==='joint')$('action').disabled=true;
@@ -160,7 +160,7 @@ function sync(){
  $('finish').textContent=edit==='joints'?'Połącz':'Wytnij';
  if(!p)for(const id of ['layers','pivot','remove','power','action'])$(id).disabled=true;
  if(!p&&!$('butterfly').checked)$('save').disabled=true;
- if(parts.length>=6&&!parts[0].mask)$('cut').disabled=true;
+ if(parts.length>=6&&!parts[0].automatic&&parts[0].action!=='joint')$('cut').disabled=true;
 }
 function poseAt(p,t,i){
    if(p.action==='joint')return jointPose(p,t);
@@ -292,7 +292,7 @@ $('finish').onclick=()=>{
  const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
  const area=points.reduce((s,[x,y],i)=>{const [u,v]=points[(i+1)%points.length];return s+x*v-u*y},0);
  if(points.length<3||Math.abs(area)<.0001){$('tip').textContent='Zaznacz co najmniej trzy punkty wokół elementu.';return}
- if(parts[0]?.mask)parts=[];
+ if(parts[0]?.automatic||parts[0]?.action==='joint')parts=[];
  active=parts.length;parts.push({name:'Część '+[1,2,3,4,5,6].find(n=>!parts.some(p=>p.name==='Część '+n)),path:points,x,y,cx:x,cy:y,action:'tilt',power:48});
  edit='';rebuild();play();
 };
@@ -308,6 +308,7 @@ c.onpointerdown=e=>{if(!edit||busy)return;drag=true;c.setPointerCapture(e.pointe
 c.onpointermove=e=>{if(drag&&edit==='cut')mark(e)};
 c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=false;
 function load(source,demo=false){
+ window.dispatchEvent(new Event('kreska-load'));
  poseData=null;$('poseNote').textContent='Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.';img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
  prepare();play();
 }
