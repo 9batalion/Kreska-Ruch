@@ -18,3 +18,14 @@ Opcjonalny motyl to osobny rysunek z pięcioma pozami skrzydeł. W czasie lądow
 ## Źródła
 
 Metoda kontrastu grafitu i eksport w movie.js pochodzą z projektu [Kreska](https://github.com/9batalion/Kreska). Wbudowany przykład w base.js i film demonstracyjny wykorzystują [flower.jpg](https://www.flickr.com/photos/vultilion/6056698931/) ze zbioru scikit-learn, autor podany w zbiorze jako danielbuechele, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Zmiany obejmują szkic, wycięcie kwiatu i animację z motylem.
+
+## Animacja stawowa człowieka
+
+Po wczytaniu zdjęcia wybierz **Wykryj stawy**. Funkcja pobiera bibliotekę MediaPipe Tasks Vision 0.10.14 z jsDelivr i model Pose Landmarker Lite z Google Storage. Obliczenia odbywają się na urządzeniu. Potrzebny jest dostęp do sieci przy pobieraniu. Pozostałe narzędzia działają lokalnie.
+
+- Analiza oryginału dla jednej osoby daje punkty anatomiczne i maskę sylwetki. Program wymaga widoczności wszystkich trzech stawów danej kończyny na poziomie co najmniej 0,60. To próg aplikacji.
+- Maska osoby jest dzielona według odległości od odcinków między stawami. Powstają maksymalnie cztery pary wycinanek. Model nie wyznacza precyzyjnego przebiegu rękawów. Skrzyżowane ręce, luźna odzież i zasłonięte nogi mogą powodować błędy.
+- Kinematyka prosta przenosi łokieć wraz z ramieniem i kolano wraz z udem. Ruch jest cykliczny, tułów pozostaje nieruchomy. Rozpoznanie pozy nie odtwarza chodu ani intencji osoby.
+- **Wskaż 3 punkty** działa bez modelu. Wybierz kończynę, zaznacz bark, łokieć i nadgarstek lub biodro, kolano i kostkę, a następnie wybierz **Połącz**. Bez maski obrys jest przybliżony. Domyślna opcja w trybie ręcznym oznacza prawą rękę. Nowy szkielet zastępuje poprzednie warstwy.
+
+[Dokumentacja MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web)

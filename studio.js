@@ -148,14 +148,22 @@ function sync(){
  $('power').previousElementSibling.value=(p?.power??0)+'%';
  $('amount').hidden=['still','spin'].includes($('action').value);
  $('info').textContent=W+' × '+H+'  ·  Warstwy: '+parts.length;
- $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.mask?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
+ $('tip').textContent=edit==='cut'?'Obrysuj element palcem lub zaznacz kolejne punkty. Wytnij zamknie obrys.':edit==='pivot'?'Dotknij miejsca połączenia, np. barku, nasady skrzydła lub łodygi.':!p?'Obrysuj część zdjęcia, którą chcesz ożywić.':p.action==='joint'?'Wybierz część i ustaw zakres. Usunięcie obejmuje całą kończynę.':p.mask?'Sprawdź wycięcie. Własny obrys zastąpi automatyczny.':'Każda część ma własną oś i ruch. Kolejne obrysy dodają warstwy.';
  $('editor').hidden=!edit;$('finish').hidden=$('undo').hidden=edit!=='cut';
  document.querySelectorAll('button,input,select').forEach(el=>el.disabled=busy||!!edit&&!['undo','finish','cancel'].includes(el.id));
+ if(p?.action==='joint')$('action').disabled=true;
+ if(edit==='joints'){
+  const leg=+$('which').value>=2;
+  $('tip').textContent='Wskaż kolejno '+(leg?'biodro, kolano i kostkę.':'bark, łokieć i nadgarstek.');
+  $('undo').hidden=$('finish').hidden=false;
+ }
+ $('finish').textContent=edit==='joints'?'Połącz':'Wytnij';
  if(!p)for(const id of ['layers','pivot','remove','power','action'])$(id).disabled=true;
  if(!p&&!$('butterfly').checked)$('save').disabled=true;
  if(parts.length>=6&&!parts[0].mask)$('cut').disabled=true;
 }
 function poseAt(p,t,i){
+   if(p.action==='joint')return jointPose(p,t);
    const m=Math.min(W,H),phase=tau*t,a=p.power/100,beat=Math.sin(phase+i*.65);
    let dx=0,dy=0,angle=0;
    if(p.action==='tilt')angle=a*.52*beat;
@@ -231,8 +239,8 @@ function draw(ms){
  ctx.globalCompositeOperation='multiply';ctx.drawImage(texture.canvas,0,0);ctx.globalCompositeOperation='source-over';
  if(edit){
   ctx.save();ctx.fillStyle='#2851ff42';ctx.strokeStyle='#224cf0';ctx.lineWidth=W/360;
-  if(edit==='cut'){
-   ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x*W,y*H);ctx.fill();ctx.stroke();
+  if(edit==='cut'||edit==='joints'){
+   ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x*W,y*H);if(edit==='cut')ctx.fill();ctx.stroke();
    for(const [x,y] of points){ctx.beginPath();ctx.arc(x*W,y*H,W/210,0,tau);ctx.fill()}
   }else{
    const p=parts[active];ctx.beginPath();ctx.arc(p.x*W,p.y*H,W*.015,0,tau);ctx.fill();ctx.stroke()
@@ -260,7 +268,12 @@ $('layers').onchange=e=>{active=+e.target.value;sync()};
 $('action').onchange=e=>{parts[active].action=e.target.value;refresh();play()};
 $('power').oninput=e=>{parts[active].power=+e.target.value;refresh()};
 $('butterfly').onchange=refresh;
-$('remove').onclick=()=>{parts.splice(active,1);active=Math.max(0,active-1);rebuild()};
+$('remove').onclick=()=>{if(parts[active].action==='joint'){
+  const i=active-active%2;parts.splice(i,2);
+  parts.forEach((p,j)=>{if(j%2)p.parent=j-1});
+  active=0;
+ }else{parts.splice(active,1);active=Math.max(0,active-1)}
+ rebuild()};
 $('reset').onclick=()=>{autoCut();rebuild();play()};
 function startEdit(type){
  pause();points=[];edit=type;sync();draw(0);c.scrollIntoView({block:'nearest'});
@@ -270,6 +283,11 @@ $('pivot').onclick=()=>startEdit('pivot');
 $('cancel').onclick=()=>{edit='';sync();play()};
 $('undo').onclick=()=>{points.pop();draw(0)};
 $('finish').onclick=()=>{
+ if(edit==='joints'){
+  if(points.length!==3){$('tip').textContent='Wskaż dokładnie trzy stawy.';return}
+  try{manualRig()}catch(e){$('tip').textContent=e.message}
+  return
+ }
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
  const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
  const area=points.reduce((s,[x,y],i)=>{const [u,v]=points[(i+1)%points.length];return s+x*v-u*y},0);
@@ -281,6 +299,7 @@ $('finish').onclick=()=>{
 function mark(e){
  const r=c.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width),y=clamp((e.clientY-r.top)/r.height);
  if(edit==='pivot'){Object.assign(parts[active],{x,y});edit='';refresh();play();return}
+ if(edit==='joints'&&points.length>=3)return;
  const last=points.at(-1);
  if(last&&Math.hypot((last[0]-x)*r.width,(last[1]-y)*r.height)<3)return;
  points.push([x,y]);draw(0);
@@ -289,10 +308,11 @@ c.onpointerdown=e=>{if(!edit||busy)return;drag=true;c.setPointerCapture(e.pointe
 c.onpointermove=e=>{if(drag&&edit==='cut')mark(e)};
 c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=false;
 function load(source,demo=false){
- img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
+ poseData=null;$('poseNote').textContent='Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.';img=source;background=null;parts=[];active=0;at=0;$('credit').hidden=!demo;$('butterfly').checked=demo;
  prepare();play();
 }
 function lock(value){busy=value;sync()}
+let poseData=null;
 const example=new Image();
 example.onload=()=>load(example,true);
 example.src=demoURL;
