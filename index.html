@@ -35,7 +35,7 @@ aside>.row{margin-bottom:10px}aside>.row button{white-space:nowrap;flex:auto;pad
 <details open><summary>Stawy postaci</summary>
 <select id="which" aria-label="Wybór kończyny"><option value="all">Wszystkie widoczne</option><option value="0">Prawa ręka</option><option value="1">Lewa ręka</option><option value="2">Prawa noga</option><option value="3">Lewa noga</option></select>
 <div class="row"><button id="detect">Wykryj stawy</button><button id="joints">Wskaż 3 punkty</button></div>
-<small id="poseNote" role="status">Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.</small></details>
+<button hidden id="stopPose">Przerwij analizę</button><small id="poseNote" role="status">Detekcja pobiera model przez internet. Zdjęcie zostaje na urządzeniu. Nowy szkielet zastąpi wycięcia.</small></details>
 <div class="row"><select aria-label="Warstwa" id="layers"></select><button id="remove" aria-label="Usuń warstwę">Usuń</button></div>
 <div class="row"><button id="cut">＋ Obrysuj część</button><button id="pivot">Ustaw oś</button></div>
 <div class="row" id="editor" hidden><button id="undo">Cofnij</button><button id="cancel">Anuluj</button><button id="finish" class="primary">Wytnij</button></div>
