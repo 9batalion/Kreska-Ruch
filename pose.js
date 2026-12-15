@@ -5,7 +5,7 @@ const limbs=[
  ['Prawa ręka',12,14,16,20],['Lewa ręka',11,13,15,19],
  ['Prawa noga',24,26,28,32],['Lewa noga',23,25,27,31]
 ];
-const poseURL=new URL('pose-worker.js?v=01a2',document.currentScript.src);
+const poseURL=new URL('pose-worker.js?v=01a3',document.currentScript.src);
 let sequence=0,idleTimer;
 function releaseWorker(){
  clearTimeout(idleTimer);poseWorker?.terminate();poseWorker=null;

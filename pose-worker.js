@@ -7,29 +7,41 @@ async function asset(url){
  if(!r.ok)throw Error('HTTP '+r.status);
  return r;
 }
-let cpuModel,useCPU=false;
+let cpuModel,useCPU=false,poseOnly=false;
+async function loadCPUModel(stage){
+ const options={architecture:'MobileNetV1',outputStride:16,multiplier:0.75,quantBytes:2};
+ try{
+  stage('BodyPix · JS');
+  importScripts('https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.2.0/dist/body-pix.min.js');
+  stage('BodyPix · wagi');
+  return await self.bodyPix.load(options);
+ }catch(e){
+  stage('PoseNet · JS');
+  poseOnly=true;
+  importScripts('https://cdn.jsdelivr.net/npm/@tensorflow-models/posenet@2.2.2/dist/posenet.min.js');
+  stage('PoseNet · wagi');
+  return await self.posenet.load({...options,inputResolution:385});
+ }
+}
 async function bodyPixCPU(pixels,width,height,stage){
  if(!cpuModel){
   stage('TensorFlow.js · CPU');
   importScripts('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
   await self.tf.setBackend('cpu');await self.tf.ready();
-  stage('BodyPix · JS');
-  importScripts('https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.2.1/dist/body-pix.min.js');
-  stage('BodyPix · wagi');
-  cpuModel=await self.bodyPix.load({architecture:'MobileNetV1',outputStride:16,multiplier:0.75,quantBytes:2});
+  cpuModel=await loadCPUModel(stage);
  }
- stage('BodyPix · analiza CPU');
+ stage((poseOnly?'PoseNet':'BodyPix')+' · analiza CPU');
  const rgb=new Int32Array(width*height*3);
  for(let i=0,k=0;i<pixels.length;i+=4){rgb[k++]=pixels[i];rgb[k++]=pixels[i+1];rgb[k++]=pixels[i+2]}
  const tensor=self.tf.tensor3d(rgb,[height,width,3],'int32');
  try{
-  const result=await cpuModel.segmentPerson(tensor,{internalResolution:Math.min(1,385/Math.max(width,height)),segmentationThreshold:.55,maxDetections:1,scoreThreshold:.4});
-  const pose=result.allPoses?.[0],joints=[],alpha=Float32Array.from(result.data);
+  const result=poseOnly?null:await cpuModel.segmentPerson(tensor,{internalResolution:Math.min(1,385/Math.max(width,height)),segmentationThreshold:.55,maxDetections:1,scoreThreshold:.4});
+  const pose=poseOnly?await cpuModel.estimateSinglePose(tensor):result.allPoses?.[0],joints=[],alpha=result?Float32Array.from(result.data):null;
   const map=[0,2,5,7,8,11,12,13,14,15,16,23,24,25,26,27,28];
-  if(pose&&pose.score>=.32&&alpha.some(Boolean)){
+  if(pose&&pose.score>=.32&&(!alpha||alpha.some(Boolean))){
    pose.keypoints.forEach(({position,score},i)=>joints[map[i]]={x:position.x/width,y:position.y/height,visibility:score});
   }
-  return {joints,alpha,w:width,h:height,engine:'BodyPix CPU'};
+  return {joints,alpha,w:width,h:height,engine:poseOnly?'PoseNet CPU':'BodyPix CPU'};
  }finally{tensor.dispose()}
 }
 async function mediaPipe(pixels,width,height,stage){
