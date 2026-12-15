@@ -2,7 +2,7 @@
 
 Stan z 15.12.2026 • [Aplikacja](https://9batalion.github.io/Kreska-Ruch/) • [Repozytorium](https://github.com/9batalion/Kreska-Ruch)
 
-## Warunek odbioru wszystkich 21 zadań — GitHub Pages
+## Warunek odbioru wszystkich 24 zadań — GitHub Pages
 
 Użytkownik otwiera [Kreska Ruch](https://9batalion.github.io/Kreska-Ruch/) i wykonuje cały proces w przeglądarce, od wczytania zdjęcia przez rozpoznanie, wycinanie i animację 2D aż do pobrania filmu. Bez instalacji, lokalnego serwera, kluczy API lub osobnej usługi obliczeniowej. Zdjęcia pozostają na urządzeniu.
 
@@ -20,7 +20,7 @@ Na początku sprawdź najnowszy main i dziennik. Po etapie zaznacz tylko ukończ
 
 Jedno zdjęcie ma dawać krótką animację rysunkową. Analizujemy oryginał, zanim zamienimy go w szkic. Wykrywamy obiekt, wycinamy jego kontur, ustalamy ruchome części i osie, dobieramy gest, a następnie rysujemy klatki na nieruchomym papierze. Bez falowania całego kadru. Gdy brakuje danych, pozostawiamy część w spoczynku i umożliwiamy korektę.
 
-**Ocena zakresu** — 7 etapów, 21 zadań. Mała wersja użytkowa obejmuje etapy 01–03 i jedną animację z 04. Pełny zakres to osobne prace nad mechaniką, roślinami i anatomią. Jeden etap może wymagać kilku sesji. To podział prac, bez gwarancji czasu ani skuteczności modeli.
+**Ocena zakresu** — 7 etapów, 24 zadań. Mała wersja użytkowa obejmuje etapy 01–03 i jedną animację z 04. Pełny zakres to osobne prace nad mechaniką, roślinami i anatomią. Jeden etap może wymagać kilku sesji. To podział prac, bez gwarancji czasu ani skuteczności modeli.
 
 | Poziom | Co da się uzyskać | Trudność |
 |---|---|---|
@@ -84,6 +84,16 @@ Wyniki klas to wskazania modeli dla jednej [fotografii kontrolnej Darknet](https
 - [ ] **03C** Oddzielić tło raz przed animacją. Porównać obecną dyfuzję z wypełnianiem fragmentami sąsiedniej tekstury. Ustalić kolejność przesłaniania warstw.
 
 Odbiór — animuje się wybrany obiekt. W klatkach źródłowych poza sumą obszarów ruchu różnica pikseli wynosi zero. Sprawdzić obwódki i ślady po poprzednim położeniu przy maksymalnym wychyleniu.
+
+### 03D–03F • Elementy z kolejnych zdjęć i rysowanie trasy ruchu
+
+Przykład — na pierwszym zdjęciu jest gałąź. Z drugiego zdjęcia wycinamy ptaka, ustawiamy go na gałęzi i rysujemy palcem łuk prowadzący na drugą gałąź. W podglądzie ptak leci po wyznaczonej trasie, zwalnia i siada. Ruch skrzydeł można później dodać niezależnie w 06C.
+
+- [ ] **03D** Dodać przycisk „Dodaj element ze zdjęcia”. Zachować pierwszą scenę i wszystkie ustawienia. W osobnym podglądzie kolejnego obrazu umożliwić wybór wykrytego obiektu, ręczny obrys i poprawki maski. Przyjąć również PNG z przezroczystością. Zatwierdzony wycinek ma własne źródło i maskę. Przekształcić go w szkic z tym samym ołówkiem i jedną nieruchomą fakturą papieru dla całej sceny. Nie wycinać dziury w obrazie bazowym. Anulowanie importu pozostawia projekt bez zmian.
+- [ ] **03E** Umożliwić przesunięcie, skalowanie, obrót i zmianę kolejności nakładania. Wskazać punkt zaczepienia, np. łapy ptaka. Pozwolić przypiąć element do wybranej warstwy, aby poruszał się razem z nią, albo pozostawić go niezależnie. Dla każdej warstwy zachować osobne ustawienia. Współrzędne sceny i warstwy nadrzędnej rozróżnić w opisie z 04C.
+- [ ] **03F** Dodać „Narysuj trasę” dla wycinków z dowolnego zdjęcia. Palcem lub myszą wyznaczyć linię prostą, krzywą albo zamkniętą pętlę od punktu zaczepienia. Wygładzić drżenie dłoni krzywymi Béziera i umożliwić poprawianie punktów, cofanie oraz usunięcie trasy. Prędkość wyliczać z długości drogi, niezależnie od tempa rysowania. Ustawić czas startu, czas przejazdu, łagodne ruszanie i hamowanie, stały kąt albo obrót zgodny z kierunkiem ruchu. Po zakończeniu pozwolić na zatrzymanie, powrót lub powtarzanie zamkniętej trasy. Ruch po trasie łączyć z ruchem lokalnym części. Linie pomocnicze pokazywać tylko podczas edycji.
+
+Odbiór — na GitHub Pages wczytać dwie fotografie, ustawić ptaka na gałęzi i wyeksportować przelot po łuku. Sprawdzić początek i koniec trasy, brak śladów i linii pomocniczych, nieruchomość papieru oraz tę samą trasę po zmianie rozdzielczości. Dodać trzeci obraz i niezależną trasę. Sprawdzić przesłanianie, przypięcie elementu do ruchomej warstwy oraz zachowanie sceny po anulowaniu importu. Powtórzyć w Chrome i Safari na iPhonie.
 
 ## 04 • Mechanika — pierwsza pełna animacja
 
